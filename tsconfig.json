@@ -14,8 +14,11 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
     "types": ["node"]
   },
-  "include": ["tests/**/*.ts"],
+  "include": ["core/**/*.ts", "shared/**/*.ts", "tests/**/*.ts"],
   "exclude": ["node_modules", "dist"]
 }
