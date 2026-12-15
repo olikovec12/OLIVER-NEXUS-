@@ -2,7 +2,15 @@
 
 Automated tests that cover the whole repository.
 
-- `structure.test.ts` checks that the required directories and their README files exist.
+| File | Covers |
+| --- | --- |
+| `structure.test.ts` | Required directories and their README files exist (Task 1). |
+| `core-manager.test.ts` | Core start and stop, dependency order, rollback after a failed `initialize`, collected `shutdown` failures, hook timeouts, restart, invalid state transitions, module context and core events. |
+| `module-registry.test.ts` | Registration and unregistration, id validation, duplicates, missing dependencies, cycles, protection of modules with dependents and deterministic start order. |
+| `event-bus.test.ts` | Delivery order, `on` / `once` / `off` / `waitFor`, async listeners, isolated listener failures, the error handler and invalid event names. |
+| `config.test.ts` | Schema defaults, typed values, custom validation, atomic `load`, unknown keys, environment variables, required values, freezing and hiding sensitive values. |
+| `logger.test.ts` | Levels and thresholds, child scopes, redaction of messages and context, failing sinks, console sink streams and the memory sink limit. |
+| `redaction.test.ts` | Sensitive keys, tokens and keys inside text, URL credentials, `Error`, `Map` and `Set` values, circular references, depth limit, custom options and immutability of input. |
 
 Run from the repository root:
 
@@ -12,4 +20,6 @@ npm run typecheck  # TypeScript only
 npm test           # tests only
 ```
 
-Tests use the built-in Node.js test runner (`node:test`), so no test framework dependency is needed yet. Module-specific tests can later live next to the module they cover; `tests/` holds cross-cutting and integration tests.
+Tests use the built-in Node.js test runner (`node:test`) with Node's native TypeScript support, so there is no test framework dependency. Tests never touch the network or the real file system outside the repository, and they do not depend on the operating system's path separator or line ending, so they run the same on Windows and macOS.
+
+Module-specific tests can later live next to the module they cover; `tests/` holds cross-cutting and integration tests.

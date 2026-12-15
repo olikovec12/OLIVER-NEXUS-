@@ -2,7 +2,36 @@
 
 OLIVER NEXUS is a universal desktop automation platform for macOS and Windows. It connects desktop applications, AI models and automated workflows into one system that the user controls from a single desktop interface.
 
-> **Status: Task 1 (initial project structure).** Only the directory layout, documentation and tooling exist. No features are implemented yet.
+> **Status: Task 2 (NEXUS CORE).** The project structure from Task 1 and the NEXUS CORE engine in `core/engine/` are implemented and tested. There is no GUI, AI integration, connector or Workflow Engine yet.
+
+## NEXUS CORE at a glance
+
+`core/engine/` provides the runtime every later module plugs into:
+
+- **Core Manager** (`NexusCore`, `createCore`): registers modules, starts them in dependency order, stops them in reverse order and rolls back on failure.
+- **Module Registry**: validates module ids, rejects duplicates, missing dependencies and dependency cycles, and prevents removing a module others depend on.
+- **Core Lifecycle**: an explicit state machine (`created → starting → running → stopping → stopped`, with `failed`).
+- **Event Bus**: typed in-process publish/subscribe. A failing listener never stops delivery to other listeners.
+- **Configuration Manager**: typed schema, atomic loading, environment variables and freezing. Sensitive values never appear in snapshots or errors.
+- **Logger**: levels, scoped child loggers and JSON-line console output, with every message and context redacted.
+- **Redaction**: removes passwords, tokens, API keys, private keys and URL credentials from objects and free text.
+- **Error handling**: every engine error is a `NexusError` with a stable `code`.
+
+```ts
+import { createCore, defineModule } from "./core/engine/index.ts";
+
+const core = createCore({ name: "oliver-nexus" });
+
+core.register(defineModule({
+  id: "storage",
+  async initialize({ logger }) { logger.info("storage ready"); },
+}));
+
+await core.start();
+await core.stop();
+```
+
+See [`core/engine/README.md`](core/engine/README.md) for the full API.
 
 ## Architecture
 
@@ -51,7 +80,7 @@ Main parts of the planned system:
 | `apps/` | Runnable applications. |
 | `apps/desktop/` | The desktop graphical interface for macOS and Windows. |
 | `core/` | NEXUS CORE. |
-| `core/engine/` | Platform lifecycle, module registration and orchestration. |
+| `core/engine/` | NEXUS CORE engine: lifecycle, module registry, event bus, configuration, logging and redaction. **Implemented.** |
 | `core/security/` | Permissions, secret handling and trust boundaries. |
 | `core/communication/` | Messaging between the core, modules and apps. |
 | `modules/` | Independent feature modules. |
@@ -87,9 +116,9 @@ npm run check    # typecheck and tests
 
 The stages below are a proposal. Each one is a separate task that starts only after the previous one is approved.
 
-1. **Initial project structure** (this stage): directories, documentation, TypeScript and test tooling.
-2. **Shared contracts**: core types, module interface and message formats in `shared/`.
-3. **NEXUS CORE**: engine, module registry and the communication layer.
+1. **Initial project structure** (done): directories, documentation, TypeScript and test tooling.
+2. **NEXUS CORE** (done, this stage): Core Manager, Module Registry, lifecycle, Event Bus, configuration, logging, redaction and error handling in `core/engine/`.
+3. **Shared contracts and communication**: message formats in `shared/` and the cross-process layer in `core/communication/`.
 4. **Security**: permission model and secret handling.
 5. **Local storage and database**: database schema and project and file management.
 6. **Connector framework**: the connector interface and the first real connector.
