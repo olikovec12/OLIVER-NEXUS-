@@ -16,3 +16,11 @@ export type {
   CloudRemoteEntry,
   CloudUploadResult,
 } from "./files.ts";
+export { listRemoteFiles, planSync, syncCloudFolder } from "./sync.ts";
+export type {
+  SyncCloudFolderOptions,
+  SyncLocalStore,
+  SyncPlan,
+  SyncResult,
+  SyncStrategy,
+} from "./sync.ts";

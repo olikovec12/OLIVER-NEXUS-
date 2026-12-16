@@ -59,3 +59,8 @@ real network check belongs to the cloud connector (Task 16).
 
 `createCloudFileManager({ transport, connectionId, rootPath? })` runs file
 operations inside one cloud folder. See [`FILES.md`](FILES.md).
+
+## Synchronization (Task 32)
+
+`syncCloudFolder({ local, remote, strategy? })` compares local and remote
+files and uploads or downloads what differs. See [`SYNC.md`](SYNC.md).
