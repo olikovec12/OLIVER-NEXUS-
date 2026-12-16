@@ -18,5 +18,8 @@ The Workflow Engine.
   retries a failed step with an exponential backoff policy.
 - `history.ts` — workflow history (Task 28), see `HISTORY.md`.
   `createWorkflowHistory()` keeps an in-memory list of runs with a size limit.
+- `autosave.ts` — workflow autosave (Task 29), see `AUTOSAVE.md`.
+  `createAutoSaver({ save, delayMs? })` saves the newest draft after a
+  debounce delay and supports `flush()`.
 
-Planned in later tasks: autosave.
+Workflow engine tasks 23–29 are done. Next: cloud storage.

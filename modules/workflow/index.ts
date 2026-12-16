@@ -52,3 +52,5 @@ export type {
   WorkflowHistoryOptions,
   WorkflowHistoryStatus,
 } from "./history.ts";
+export { AutoSaverImpl, createAutoSaver } from "./autosave.ts";
+export type { AutoSaveTimer, AutoSaveWriter, AutoSaverOptions } from "./autosave.ts";
