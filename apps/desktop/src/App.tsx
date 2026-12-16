@@ -26,8 +26,9 @@ import { AboutPanel } from "./AboutPanel";
 import { DateTimePanel } from "./DateTimePanel";
 import { RandomPanel } from "./RandomPanel";
 import { TextCasePanel } from "./TextCasePanel";
+import { Base64Panel } from "./Base64Panel";
 
-type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer" | "markdown" | "json" | "colors" | "about" | "datetime" | "random" | "textcase";
+type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer" | "markdown" | "json" | "colors" | "about" | "datetime" | "random" | "textcase" | "base64";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
 type Conversation = { id: number; title: string };
 
@@ -58,6 +59,7 @@ const PANELS: { id: Panel; label: string }[] = [
   { id: "datetime", label: "Date & Time" },
   { id: "random", label: "Random" },
   { id: "textcase", label: "Text Case" },
+  { id: "base64", label: "Base64" },
 ];
 
 const MODELS = ["gpt-4o", "claude-sonnet", "local-ollama"];
@@ -297,6 +299,7 @@ export function App() {
           {panel === "datetime" && <DateTimePanel />}
           {panel === "random" && <RandomPanel />}
           {panel === "textcase" && <TextCasePanel />}
+          {panel === "base64" && <Base64Panel />}
         </section>
         {panel === "chat" && (
           <footer style={{ padding: 16, borderTop: "1px solid #ddd", display: "flex", flexDirection: "column", gap: 8 }}>
