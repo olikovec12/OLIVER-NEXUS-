@@ -35,3 +35,11 @@ export type {
   WorkflowStepResult,
   WorkflowTaskRunner,
 } from "./execution.ts";
+export { decideRecovery, retryDelay, validateRetryPolicy, withRetry } from "./recovery.ts";
+export type {
+  RecoveryAction,
+  RecoveryDecision,
+  RecoveryInfo,
+  RetryPolicy,
+  WithRetryOptions,
+} from "./recovery.ts";

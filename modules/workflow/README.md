@@ -14,5 +14,7 @@ The Workflow Engine.
 - `execution.ts` — workflow execution (Task 26), see `EXECUTION.md`.
   `createWorkflowExecutor({ run, confirm? })` runs a draft in dependency
   order and requires confirmation for destructive blocks.
+- `recovery.ts` — error recovery (Task 27), see `RECOVERY.md`. `withRetry`
+  retries a failed step with an exponential backoff policy.
 
-Planned in later tasks: error recovery, history and autosave.
+Planned in later tasks: history and autosave.
