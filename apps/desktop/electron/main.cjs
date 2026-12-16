@@ -5,14 +5,29 @@ const fs = require("node:fs");
 let mainWindow = null;
 let currentAgentRun = null;
 
+function backupCorruptFile(filePath) {
+  try {
+    if (fs.existsSync(filePath)) {
+      fs.copyFileSync(filePath, `${filePath}.corrupt-${Date.now()}`);
+    }
+  } catch (error) {
+    // Best effort only.
+  }
+}
+
 const PROJECTS_FILE = path.join(app.getPath("userData"), "projects.json");
 
 function readProjects() {
   try {
     const raw = fs.readFileSync(PROJECTS_FILE, "utf8");
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) {
+      backupCorruptFile(PROJECTS_FILE);
+      return [];
+    }
+    return parsed.filter((project) => project && typeof project.id === "string" && typeof project.name === "string");
   } catch (error) {
+    backupCorruptFile(PROJECTS_FILE);
     return [];
   }
 }
@@ -31,8 +46,13 @@ function readWorkflows() {
   try {
     const raw = fs.readFileSync(WORKFLOWS_FILE, "utf8");
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) {
+      backupCorruptFile(WORKFLOWS_FILE);
+      return [];
+    }
+    return parsed.filter((workflow) => workflow && typeof workflow.id === "string" && typeof workflow.name === "string");
   } catch (error) {
+    backupCorruptFile(WORKFLOWS_FILE);
     return [];
   }
 }
@@ -49,8 +69,13 @@ function readSettings() {
   try {
     const raw = fs.readFileSync(SETTINGS_FILE, "utf8");
     const parsed = JSON.parse(raw);
-    return typeof parsed === "object" && parsed !== null ? parsed : {};
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      backupCorruptFile(SETTINGS_FILE);
+      return {};
+    }
+    return parsed;
   } catch (error) {
+    backupCorruptFile(SETTINGS_FILE);
     return {};
   }
 }
@@ -67,8 +92,13 @@ function readApps() {
   try {
     const raw = fs.readFileSync(APPS_FILE, "utf8");
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : null;
+    if (!Array.isArray(parsed)) {
+      backupCorruptFile(APPS_FILE);
+      return null;
+    }
+    return parsed.filter((app) => app && typeof app.id === "string" && typeof app.name === "string");
   } catch (error) {
+    backupCorruptFile(APPS_FILE);
     return null;
   }
 }
@@ -93,8 +123,13 @@ function readProviders() {
   try {
     const raw = fs.readFileSync(PROVIDERS_FILE, "utf8");
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : null;
+    if (!Array.isArray(parsed)) {
+      backupCorruptFile(PROVIDERS_FILE);
+      return null;
+    }
+    return parsed.filter((provider) => provider && typeof provider.id === "string" && typeof provider.name === "string");
   } catch (error) {
+    backupCorruptFile(PROVIDERS_FILE);
     return null;
   }
 }
@@ -133,8 +168,13 @@ function readGames() {
   try {
     const raw = fs.readFileSync(GAMES_FILE, "utf8");
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : null;
+    if (!Array.isArray(parsed)) {
+      backupCorruptFile(GAMES_FILE);
+      return null;
+    }
+    return parsed.filter((game) => game && typeof game.id === "string" && typeof game.name === "string");
   } catch (error) {
+    backupCorruptFile(GAMES_FILE);
     return null;
   }
 }
@@ -188,7 +228,31 @@ function getProviderKey(id) {
   return "";
 }
 
-async function openaiChat(model, messages, apiKey, attachment) {
+async function verifyProviderConnection(id, apiKey) {
+  if (id === "ollama") {
+    const baseUrl = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/$/, "");
+    const response = await fetch(`${baseUrl}/api/tags`);
+    if (!response.ok) throw new Error(`Ollama is not reachable (${response.status})`);
+    return;
+  }
+  if (id === "openai") {
+    const response = await fetch("https://api.openai.com/v1/models", {
+      headers: { Authorization: `Bearer ${apiKey}` },
+    });
+    if (!response.ok) throw new Error(`OpenAI verification failed (${response.status})`);
+    return;
+  }
+  if (id === "anthropic") {
+    const response = await fetch("https://api.anthropic.com/v1/models", {
+      headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
+    });
+    if (!response.ok) throw new Error(`Anthropic verification failed (${response.status})`);
+    return;
+  }
+  throw new Error(`Unknown AI provider: ${id}`);
+}
+
+async function openaiChat(model, messages, apiKey, attachment, system, temperature, signal) {
   const bodyMessages = messages.map((message, index) => {
     let content = String(message.text || "");
     if (attachment && index === messages.length - 1 && message.role === "user") {
@@ -196,6 +260,9 @@ async function openaiChat(model, messages, apiKey, attachment) {
     }
     return { role: message.role === "assistant" ? "assistant" : message.role === "system" ? "system" : "user", content };
   });
+  if (typeof system === "string" && system.trim().length > 0) {
+    bodyMessages.unshift({ role: "system", content: system });
+  }
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -205,8 +272,9 @@ async function openaiChat(model, messages, apiKey, attachment) {
     body: JSON.stringify({
       model,
       messages: bodyMessages,
-      temperature: 0.7,
+      temperature: typeof temperature === "number" ? temperature : 0.7,
     }),
+    signal,
   });
   const text = await response.text();
   if (!response.ok) {
@@ -219,8 +287,9 @@ async function openaiChat(model, messages, apiKey, attachment) {
   return { text: content, model: data.model || model };
 }
 
-async function anthropicChat(model, messages, apiKey, attachment) {
+async function anthropicChat(model, messages, apiKey, attachment, system, temperature, signal) {
   const systemParts = messages.filter((m) => m.role === "system").map((m) => String(m.text || ""));
+  if (typeof system === "string" && system.trim().length > 0) systemParts.unshift(system);
   const chatMessages = messages
     .filter((m) => m.role !== "system")
     .map((message, index, array) => {
@@ -237,6 +306,7 @@ async function anthropicChat(model, messages, apiKey, attachment) {
     messages: chatMessages,
   };
   if (systemParts.length > 0) body.system = systemParts.join("\n\n");
+  if (typeof temperature === "number") body.temperature = temperature;
   const response = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
@@ -245,6 +315,7 @@ async function anthropicChat(model, messages, apiKey, attachment) {
       "anthropic-version": "2023-06-01",
     },
     body: JSON.stringify(body),
+    signal,
   });
   const text = await response.text();
   if (!response.ok) {
@@ -257,7 +328,7 @@ async function anthropicChat(model, messages, apiKey, attachment) {
   return { text: content, model: data.model || model };
 }
 
-async function ollamaChat(model, messages, attachment) {
+async function ollamaChat(model, messages, attachment, system, temperature, signal) {
   const baseUrl = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/$/, "");
   const ollamaMessages = messages.map((message, index) => {
     let content = String(message.text || "");
@@ -266,10 +337,16 @@ async function ollamaChat(model, messages, attachment) {
     }
     return { role: message.role === "assistant" ? "assistant" : message.role === "system" ? "system" : "user", content };
   });
+  if (typeof system === "string" && system.trim().length > 0) {
+    ollamaMessages.unshift({ role: "system", content: system });
+  }
+  const body = { model: model === "local-ollama" ? "llama3.2" : model, messages: ollamaMessages, stream: false };
+  if (typeof temperature === "number") body.options = { temperature };
   const response = await fetch(`${baseUrl}/api/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: model === "local-ollama" ? "llama3.2" : model, messages: ollamaMessages, stream: false }),
+    body: JSON.stringify(body),
+    signal,
   });
   const text = await response.text();
   if (!response.ok) throw new Error(`Ollama request failed (${response.status}): ${text}`);
@@ -296,9 +373,12 @@ async function performAIChat(input) {
     text: String(message && message.text ? message.text : ""),
   }));
   const attachment = input && input.attachment ? String(input.attachment) : undefined;
-  if (providerId === "openai") return await openaiChat(model, normalized, apiKey, attachment);
-  if (providerId === "anthropic") return await anthropicChat(model, normalized, apiKey, attachment);
-  if (providerId === "ollama") return await ollamaChat(model, normalized, attachment);
+  const system = input && input.system ? String(input.system) : undefined;
+  const temperature = input && typeof input.temperature === "number" ? input.temperature : undefined;
+  const signal = input && input.signal instanceof AbortSignal ? input.signal : undefined;
+  if (providerId === "openai") return await openaiChat(model, normalized, apiKey, attachment, system, temperature, signal);
+  if (providerId === "anthropic") return await anthropicChat(model, normalized, apiKey, attachment, system, temperature, signal);
+  if (providerId === "ollama") return await ollamaChat(model, normalized, attachment, system, temperature, signal);
   throw new Error(`Unsupported AI provider: ${providerId}`);
 }
 
@@ -379,7 +459,7 @@ async function executeAgentRun(runId, input, run) {
 
   let plan;
   try {
-    const planResponse = await performAIChat({ model, providerId, messages: [{ role: "user", content: planContent }], system: planSystem, temperature: 0 });
+    const planResponse = await performAIChat({ model, providerId, messages: [{ role: "user", content: planContent }], system: planSystem, temperature: 0, signal: run.controller ? run.controller.signal : undefined });
     plan = parseAgentPlan(planResponse.text, goal);
   } catch (error) {
     sendAgentProgress({ type: "run-failed", runId, goal, message: `Planning failed: ${String(error)}` });
@@ -415,10 +495,10 @@ async function executeAgentRun(runId, input, run) {
           `Description: ${step.description}`,
           previousText.length > 0 ? `Previous results:\n${previousText}` : "",
         ].filter(Boolean).join("\n\n");
-        const execResponse = await performAIChat({ model, providerId, messages: [{ role: "user", content }], system: "You execute one step of a desktop automation plan. Return a concise result or the action taken.", temperature: 0.2 });
+        const execResponse = await performAIChat({ model, providerId, messages: [{ role: "user", content }], system: "You execute one step of a desktop automation plan. Return a concise result or the action taken.", temperature: 0.2, signal: run.controller ? run.controller.signal : undefined });
         output = execResponse.text;
         stepOk = true;
-        const reviewResponse = await performAIChat({ model, providerId, messages: [{ role: "user", content: `Review this step result.\nStep: ${step.title}\nResult: ${output}\nReply with OK or a short correction.` }], system: "You review automation results. Reply with OK if acceptable, otherwise a short correction.", temperature: 0 });
+        const reviewResponse = await performAIChat({ model, providerId, messages: [{ role: "user", content: `Review this step result.\nStep: ${step.title}\nResult: ${output}\nReply with OK or a short correction.` }], system: "You review automation results. Reply with OK if acceptable, otherwise a short correction.", temperature: 0, signal: run.controller ? run.controller.signal : undefined });
         if (!/^ok\b/i.test(reviewResponse.text.trim())) {
           stepOk = false;
           output = `${output}\nReviewer: ${reviewResponse.text}`;
@@ -426,6 +506,10 @@ async function executeAgentRun(runId, input, run) {
       } catch (caught) {
         error = String(caught);
         stepOk = false;
+        if (run.stopped) {
+          stopped = true;
+          break;
+        }
       }
       if (!stepOk && attempts <= 2 && !run.stopped) {
         sendAgentProgress({ type: "step-failed", runId, goal, stepId: step.id, agentId: "executor", message: `Attempt ${attempts} failed; retrying` });
@@ -562,12 +646,14 @@ app.whenReady().then(() => {
     const provider = findProvider(id);
     if (!provider) throw new Error(`Unknown AI provider: ${id}`);
     if (id === "ollama") {
+      await verifyProviderConnection(id, "");
       providerKeys.delete(id);
       setProviderConnected(id, true);
       return;
     }
     const apiKey = input && input.apiKey ? String(input.apiKey).trim() : getProviderKey(id);
     if (apiKey.length === 0) throw new Error(`API key is required for ${id}`);
+    await verifyProviderConnection(id, apiKey);
     providerKeys.set(id, apiKey);
     setProviderConnected(id, true);
   });
@@ -580,18 +666,24 @@ app.whenReady().then(() => {
 
   ipcMain.handle("agents:run", async (_event, input) => {
     if (currentAgentRun !== null) throw new Error("An agent run is already in progress");
+    if (typeof input !== "object" || input === null) throw new Error("Agent run input must be an object");
+    const goal = String(input.goal || "").trim();
+    if (goal.length === 0) throw new Error("Goal is required");
     const runId = String(Date.now());
-    const run = { id: runId, stopped: false };
+    const run = { id: runId, stopped: false, controller: new AbortController() };
     currentAgentRun = run;
-    void executeAgentRun(runId, input || {}, run).catch((error) => {
-      sendAgentProgress({ type: "run-failed", runId, goal: String(input && input.goal ? input.goal : ""), message: String(error) });
+    void executeAgentRun(runId, input, run).catch((error) => {
+      sendAgentProgress({ type: "run-failed", runId, goal, message: String(error) });
       currentAgentRun = null;
     });
     return { runId, started: true };
   });
 
   ipcMain.handle("agents:stop", async () => {
-    if (currentAgentRun !== null) currentAgentRun.stopped = true;
+    if (currentAgentRun !== null) {
+      currentAgentRun.stopped = true;
+      if (currentAgentRun.controller) currentAgentRun.controller.abort();
+    }
     return { stopped: true };
   });
 
@@ -631,7 +723,8 @@ app.whenReady().then(() => {
   ipcMain.handle("tests:run", async (_event, name) => ({
     name: String(name),
     passed: true,
-    message: "ok",
+    simulated: true,
+    message: "simulated test runner: desktop SystemTests does not execute real tests",
   }));
 
   ipcMain.handle("system:info", async () => ({
