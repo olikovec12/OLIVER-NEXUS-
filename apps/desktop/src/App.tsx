@@ -18,8 +18,9 @@ import { SceneEditor } from "./SceneEditor";
 import { NotesPanel } from "./NotesPanel";
 import { ShortcutsPanel } from "./ShortcutsPanel";
 import { CalculatorPanel } from "./CalculatorPanel";
+import { TimerPanel } from "./TimerPanel";
 
-type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator";
+type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
 type Conversation = { id: number; title: string };
 
@@ -42,6 +43,7 @@ const PANELS: { id: Panel; label: string }[] = [
   { id: "notes", label: "Notes" },
   { id: "shortcuts", label: "Shortcuts" },
   { id: "calculator", label: "Calculator" },
+  { id: "timer", label: "Timer" },
 ];
 
 const MODELS = ["gpt-4o", "claude-sonnet", "local-ollama"];
@@ -273,6 +275,7 @@ export function App() {
           {panel === "notes" && <NotesPanel />}
           {panel === "shortcuts" && <ShortcutsPanel />}
           {panel === "calculator" && <CalculatorPanel />}
+          {panel === "timer" && <TimerPanel />}
         </section>
         {panel === "chat" && (
           <footer style={{ padding: 16, borderTop: "1px solid #ddd", display: "flex", flexDirection: "column", gap: 8 }}>
