@@ -3,8 +3,9 @@ import { WorkflowStudio } from "./WorkflowStudio";
 import { ApplicationManager } from "./ApplicationManager";
 import { ProjectManager } from "./ProjectManager";
 import { Settings } from "./Settings";
+import { SystemTests } from "./SystemTests";
 
-type Panel = "chat" | "workflow" | "projects" | "settings";
+type Panel = "chat" | "workflow" | "projects" | "settings" | "tests";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
 type Conversation = { id: number; title: string };
 
@@ -13,6 +14,7 @@ const PANELS: { id: Panel; label: string }[] = [
   { id: "workflow", label: "Workflow Studio" },
   { id: "projects", label: "Projects" },
   { id: "settings", label: "Settings" },
+  { id: "tests", label: "System Tests" },
 ];
 
 const MODELS = ["gpt-4o", "claude-sonnet", "local-ollama"];
@@ -176,6 +178,7 @@ export function App() {
           {panel === "workflow" && <WorkflowStudio />}
           {panel === "projects" && <ProjectManager />}
           {panel === "settings" && <Settings />}
+          {panel === "tests" && <SystemTests />}
         </section>
         {panel === "chat" && (
           <footer style={{ padding: 16, borderTop: "1px solid #ddd", display: "flex", flexDirection: "column", gap: 8 }}>
