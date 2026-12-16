@@ -9,9 +9,9 @@ Implemented integrations:
 - `claude/` — Anthropic Messages API (Task 18).
 - `manager.ts` — AI manager registry and routing (Task 19), see `MANAGER.md`.
 - `natural-language.ts` — natural-language requests (Task 20), see `NATURAL_LANGUAGE.md`.
+- `model-selection.ts` — model selection (Task 21), see `MODEL_SELECTION.md`.
 
-Planned in later tasks: model selection, task planning and workflow
-generation.
+Planned in later tasks: task planning and workflow generation.
 
 No provider has access to local files or the machine. Providers only send
 requests to their HTTP APIs with keys from environment variables.

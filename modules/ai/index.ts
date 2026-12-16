@@ -25,3 +25,11 @@ export type {
   NaturalLanguageInterpretResult,
   NaturalLanguageProcessorOptions,
 } from "./natural-language.ts";
+export { ModelSelectorImpl, createModelSelector } from "./model-selection.ts";
+export type {
+  ModelPreference,
+  ModelReference,
+  ModelSelection,
+  ModelSelectorOptions,
+  SelectModelRequest,
+} from "./model-selection.ts";
