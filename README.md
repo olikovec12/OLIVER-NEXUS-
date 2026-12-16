@@ -2,7 +2,7 @@
 
 OLIVER NEXUS is a universal desktop automation platform for macOS and Windows. It connects desktop applications, AI models and automated workflows into one system that the user controls from a single desktop interface.
 
-> **Status: Task 2 (NEXUS CORE).** The project structure from Task 1 and the NEXUS CORE engine in `core/engine/` are implemented and tested. There is no GUI, AI integration, connector or Workflow Engine yet.
+> **Status: Task 3 (Module Communication System).** The project structure from Task 1, the NEXUS CORE engine in `core/engine/` and the Module Communication System in `core/communication/` are implemented and tested. There is no GUI, AI integration, connector or Workflow Engine yet.
 
 ## NEXUS CORE at a glance
 
@@ -32,6 +32,30 @@ await core.stop();
 ```
 
 See [`core/engine/README.md`](core/engine/README.md) for the full API.
+
+## Module Communication System at a glance
+
+`core/communication/` lets modules exchange messages without importing each other:
+
+- **Communication Manager** (`CommunicationManager`, `createCommunicationManager`): participant registration, message sending, routing, request/response matching, timeouts and concurrent communication.
+- **Unified Message Format**: every message has `messageId`, `senderId`, `recipientId`, `type`, `payload`, `timestamp`, `metadata` and `correlationId`.
+- **Request/Response**: correlation ids, response matching, error responses, timeouts, cancellation and pending request cleanup.
+- **Channel Manager**: create and delete channels, subscribe and unsubscribe, multiple subscribers and broadcasting.
+- **Validation**: message fields, message types, sender and recipient existence, message structure and communication permissions.
+- **Security**: participant authorization, sender identity verification, anti-spoofing checks, payload and log redaction and module isolation, using the NEXUS CORE redactor and logger.
+
+```ts
+import { createCommunicationManager } from "./core/communication/index.ts";
+
+const comm = createCommunicationManager();
+comm.registerParticipant({ id: "storage", handler: async (message) => ({ ok: true }) });
+comm.registerParticipant("ai");
+
+await comm.send("ai", { recipientId: "storage", payload: { path: "/project/a.blend" } });
+const response = await comm.request("ai", { recipientId: "storage", payload: { action: "save" } });
+```
+
+See [`core/communication/README.md`](core/communication/README.md) and [`core/communication/API.md`](core/communication/API.md) for the full API.
 
 ## Architecture
 
@@ -82,7 +106,7 @@ Main parts of the planned system:
 | `core/` | NEXUS CORE. |
 | `core/engine/` | NEXUS CORE engine: lifecycle, module registry, event bus, configuration, logging and redaction. **Implemented.** |
 | `core/security/` | Permissions, secret handling and trust boundaries. |
-| `core/communication/` | Messaging between the core, modules and apps. |
+| `core/communication/` | Messaging between the core, modules and apps: Communication Manager, unified message format, request/response, channels, validation and authorization. **Implemented.** |
 | `modules/` | Independent feature modules. |
 | `modules/connectors/` | Application connectors. |
 | `modules/ai/` | AI Engine and AI provider integrations. |
@@ -118,7 +142,7 @@ The stages below are a proposal. Each one is a separate task that starts only af
 
 1. **Initial project structure** (done): directories, documentation, TypeScript and test tooling.
 2. **NEXUS CORE** (done, this stage): Core Manager, Module Registry, lifecycle, Event Bus, configuration, logging, redaction and error handling in `core/engine/`.
-3. **Shared contracts and communication**: message formats in `shared/` and the cross-process layer in `core/communication/`.
+3. **Module communication** (done, this stage): Communication Manager, unified message format, request/response, Channel Manager, validation, authorization, redaction and tests in `core/communication/`.
 4. **Security**: permission model and secret handling.
 5. **Local storage and database**: database schema and project and file management.
 6. **Connector framework**: the connector interface and the first real connector.
