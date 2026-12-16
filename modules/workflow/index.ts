@@ -43,3 +43,12 @@ export type {
   RetryPolicy,
   WithRetryOptions,
 } from "./recovery.ts";
+export { historyEntryFromResult, WorkflowHistoryImpl, createWorkflowHistory } from "./history.ts";
+export type {
+  WorkflowHistoryEntry,
+  WorkflowHistoryError,
+  WorkflowHistoryFilter,
+  WorkflowHistoryInput,
+  WorkflowHistoryOptions,
+  WorkflowHistoryStatus,
+} from "./history.ts";

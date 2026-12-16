@@ -16,5 +16,7 @@ The Workflow Engine.
   order and requires confirmation for destructive blocks.
 - `recovery.ts` — error recovery (Task 27), see `RECOVERY.md`. `withRetry`
   retries a failed step with an exponential backoff policy.
+- `history.ts` — workflow history (Task 28), see `HISTORY.md`.
+  `createWorkflowHistory()` keeps an in-memory list of runs with a size limit.
 
-Planned in later tasks: history and autosave.
+Planned in later tasks: autosave.
