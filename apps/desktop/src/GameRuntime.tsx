@@ -20,26 +20,26 @@ export function GameRuntime() {
       const s = stateRef.current;
       s.vx = (keys.has("ArrowRight") ? 1 : 0) - (keys.has("ArrowLeft") ? 1 : 0);
       s.vy = (keys.has("ArrowDown") ? 1 : 0) - (keys.has("ArrowUp") ? 1 : 0);
-      s.x = Math.max(10, Math.min(canvas.width - 10, s.x + s.vx * 3));
-      s.y = Math.max(10, Math.min(canvas.height - 10, s.y + s.vy * 3));
+      s.x = Math.max(10, Math.min(canvas!.width - 10, s.x + s.vx * 3));
+      s.y = Math.max(10, Math.min(canvas!.height - 10, s.y + s.vy * 3));
       const dx = s.x - s.dot.x;
       const dy = s.y - s.dot.y;
       if (Math.hypot(dx, dy) < 16) {
         s.score += 1;
         setScore(s.score);
-        s.dot = { x: 20 + Math.random() * (canvas.width - 40), y: 20 + Math.random() * (canvas.height - 40) };
+        s.dot = { x: 20 + Math.random() * (canvas!.width - 40), y: 20 + Math.random() * (canvas!.height - 40) };
       }
-      ctx.fillStyle = "#f7f7f7";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#e0a800";
-      ctx.beginPath();
-      ctx.arc(s.dot.x, s.dot.y, 8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#111";
-      ctx.fillRect(s.x - 8, s.y - 8, 16, 16);
-      ctx.fillStyle = "#555";
-      ctx.font = "12px system-ui";
-      ctx.fillText("Use arrow keys. Collect dots.", 8, 14);
+      ctx!.fillStyle = "#f7f7f7";
+      ctx!.fillRect(0, 0, canvas!.width, canvas!.height);
+      ctx!.fillStyle = "#e0a800";
+      ctx!.beginPath();
+      ctx!.arc(s.dot.x, s.dot.y, 8, 0, Math.PI * 2);
+      ctx!.fill();
+      ctx!.fillStyle = "#111";
+      ctx!.fillRect(s.x - 8, s.y - 8, 16, 16);
+      ctx!.fillStyle = "#555";
+      ctx!.font = "12px system-ui";
+      ctx!.fillText("Use arrow keys. Collect dots.", 8, 14);
       raf = requestAnimationFrame(tick);
     }
     raf = requestAnimationFrame(tick);
