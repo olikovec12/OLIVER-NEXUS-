@@ -34,8 +34,9 @@ import { RegexPanel } from "./RegexPanel";
 import { ColorConverterPanel } from "./ColorConverterPanel";
 import { UnitConverterPanel } from "./UnitConverterPanel";
 import { JwtPanel } from "./JwtPanel";
+import { TimestampPanel } from "./TimestampPanel";
 
-type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer" | "markdown" | "json" | "colors" | "about" | "datetime" | "random" | "textcase" | "base64" | "urlencode" | "hash" | "lorem" | "regex" | "colorconv" | "unitconv" | "jwt";
+type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer" | "markdown" | "json" | "colors" | "about" | "datetime" | "random" | "textcase" | "base64" | "urlencode" | "hash" | "lorem" | "regex" | "colorconv" | "unitconv" | "jwt" | "timestamp";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
 type Conversation = { id: number; title: string };
 
@@ -74,6 +75,7 @@ const PANELS: { id: Panel; label: string }[] = [
   { id: "colorconv", label: "Color Converter" },
   { id: "unitconv", label: "Unit Converter" },
   { id: "jwt", label: "JWT Decoder" },
+  { id: "timestamp", label: "Timestamp" },
 ];
 
 const MODELS = ["gpt-4o", "claude-sonnet", "local-ollama"];
@@ -321,6 +323,7 @@ export function App() {
           {panel === "colorconv" && <ColorConverterPanel />}
           {panel === "unitconv" && <UnitConverterPanel />}
           {panel === "jwt" && <JwtPanel />}
+          {panel === "timestamp" && <TimestampPanel />}
         </section>
         {panel === "chat" && (
           <footer style={{ padding: 16, borderTop: "1px solid #ddd", display: "flex", flexDirection: "column", gap: 8 }}>
