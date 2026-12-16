@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { WorkflowStudio } from "./WorkflowStudio";
 
 type Panel = "chat" | "workflow" | "projects" | "settings";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
@@ -169,7 +170,7 @@ export function App() {
               )}
             </div>
           )}
-          {panel === "workflow" && <p>Workflow Studio placeholder.</p>}
+          {panel === "workflow" && <WorkflowStudio />}
           {panel === "projects" && <p>Project manager placeholder.</p>}
           {panel === "settings" && <p>Settings placeholder.</p>}
         </section>

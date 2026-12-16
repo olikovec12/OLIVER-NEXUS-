@@ -2,9 +2,10 @@
 
 Desktop graphical interface for macOS and Windows (Electron + React).
 
-Status: Tasks 34-35. Left menu, AI chat with model selector, message list,
-file attachments, stop button and progress, Workflow Studio / Projects /
-Settings placeholders. The app builds with Vite and runs under Electron.
+Status: Tasks 34-36. Left menu, AI chat with model selector, message list,
+file attachments, stop button and progress, Workflow Studio node editor with
+add/connect/move/remove nodes, Projects and Settings placeholders. The app
+builds with Vite and runs under Electron.
 
 ```bash
 cd apps/desktop
