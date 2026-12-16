@@ -21,8 +21,9 @@ import { CalculatorPanel } from "./CalculatorPanel";
 import { TimerPanel } from "./TimerPanel";
 import { MarkdownPanel } from "./MarkdownPanel";
 import { JsonViewerPanel } from "./JsonViewerPanel";
+import { ColorPalettePanel } from "./ColorPalettePanel";
 
-type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer" | "markdown" | "json";
+type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer" | "markdown" | "json" | "colors";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
 type Conversation = { id: number; title: string };
 
@@ -48,6 +49,7 @@ const PANELS: { id: Panel; label: string }[] = [
   { id: "timer", label: "Timer" },
   { id: "markdown", label: "Markdown" },
   { id: "json", label: "JSON Viewer" },
+  { id: "colors", label: "Color Palette" },
 ];
 
 const MODELS = ["gpt-4o", "claude-sonnet", "local-ollama"];
@@ -282,6 +284,7 @@ export function App() {
           {panel === "timer" && <TimerPanel />}
           {panel === "markdown" && <MarkdownPanel />}
           {panel === "json" && <JsonViewerPanel />}
+          {panel === "colors" && <ColorPalettePanel />}
         </section>
         {panel === "chat" && (
           <footer style={{ padding: 16, borderTop: "1px solid #ddd", display: "flex", flexDirection: "column", gap: 8 }}>
