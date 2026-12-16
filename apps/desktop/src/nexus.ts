@@ -27,6 +27,10 @@ export type NexusBridge = {
   apps: {
     list: () => Promise<{ id: string; name: string; version: string; status: string }[]>;
   };
+  ai: {
+    models: () => Promise<string[]>;
+    chat: (input: { messages: { role: string; text: string }[]; model: string; attachment?: string }) => Promise<{ text: string; model: string }>;
+  };
   tests: {
     run: (name: string) => Promise<{ name: string; passed: boolean; message: string }>;
   };

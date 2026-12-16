@@ -86,6 +86,17 @@ app.whenReady().then(() => {
     writeProjects(projects);
   });
 
+  ipcMain.handle("ai:models", async () => ["gpt-4o", "claude-sonnet", "local-ollama"]);
+
+  ipcMain.handle("ai:chat", async (_event, input) => {
+    const model = input && input.model ? String(input.model) : "gpt-4o";
+    const messages = Array.isArray(input && input.messages) ? input.messages : [];
+    const last = messages.length > 0 ? messages[messages.length - 1] : null;
+    const text = last && last.text ? String(last.text) : "";
+    const attachment = input && input.attachment ? ` (with attachment)` : "";
+    return { text: `Model ${model} received: ${text}${attachment}`, model };
+  });
+
   ipcMain.handle("apps:list", async () => [
     { id: "core", name: "OLIVER NEXUS Core", version: "1.0.0", status: "running" },
   ]);

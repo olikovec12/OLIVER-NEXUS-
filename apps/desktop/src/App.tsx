@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { getNexus } from "./nexus";
 import { WorkflowStudio } from "./WorkflowStudio";
 import { ApplicationManager } from "./ApplicationManager";
 import { ProjectManager } from "./ProjectManager";
@@ -21,7 +22,24 @@ const MODELS = ["gpt-4o", "claude-sonnet", "local-ollama"];
 
 export function App() {
   const [panel, setPanel] = useState<Panel>("chat");
+  const [models, setModels] = useState<string[]>(MODELS);
   const [model, setModel] = useState(MODELS[0]);
+
+  useEffect(() => {
+    const bridge = getNexus();
+    if (bridge === null) return;
+    bridge.ai
+      .models()
+      .then((list) => {
+        if (list.length > 0) {
+          setModels(list);
+          setModel(list[0]);
+        }
+      })
+      .catch(() => {
+        // keep defaults
+      });
+  }, []);
   const [conversations] = useState<Conversation[]>([
     { id: 1, title: "New chat" },
   ]);
@@ -67,21 +85,41 @@ export function App() {
     setSending(true);
     const controller = new AbortController();
     abortRef.current = controller;
-    const timer = window.setTimeout(() => {
-      if (controller.signal.aborted) return;
-      setMessages((current) => [
-        ...current,
-        {
-          id: current.length + 1,
-          role: "assistant",
-          text: `Model ${model} received: ${text}${savedAttachment !== null ? " (with attachment)" : ""}`,
-        },
-      ]);
-      setSending(false);
-      abortRef.current = null;
-    }, 600);
+    const bridge = getNexus();
+    (async () => {
+      try {
+        let reply: string;
+        if (bridge !== null) {
+          const response = await bridge.ai.chat({
+            messages: [...messages, userMessage].map((m) => ({ role: m.role, text: m.text })),
+            model,
+            attachment: savedAttachment ?? undefined,
+          });
+          if (controller.signal.aborted) return;
+          reply = response.text;
+        } else {
+          await new Promise((resolve) => window.setTimeout(resolve, 600));
+          if (controller.signal.aborted) return;
+          reply = `Model ${model} received: ${text}${savedAttachment !== null ? " (with attachment)" : ""}`;
+        }
+        setMessages((current) => [
+          ...current,
+          { id: current.length + 1, role: "assistant", text: reply },
+        ]);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        setMessages((current) => [
+          ...current,
+          { id: current.length + 1, role: "assistant", text: `Error: ${String(error)}` },
+        ]);
+      } finally {
+        if (!controller.signal.aborted) {
+          setSending(false);
+          abortRef.current = null;
+        }
+      }
+    })();
     controller.signal.addEventListener("abort", () => {
-      window.clearTimeout(timer);
       setMessages((current) => [...current, { id: current.length + 1, role: "assistant", text: "Stopped." }]);
       setSending(false);
       abortRef.current = null;
@@ -142,7 +180,7 @@ export function App() {
           <strong>{PANELS.find((item) => item.id === panel)?.label}</strong>
           {panel === "chat" && (
             <select value={model} onChange={(event) => setModel(event.target.value)} style={{ padding: 6, borderRadius: 6 }}>
-              {MODELS.map((item) => (
+              {models.map((item) => (
                 <option key={item} value={item}>
                   {item}
                 </option>
