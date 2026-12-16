@@ -1,0 +1,15 @@
+export { AIManagerImpl, createAIManager, validateProvider } from "./manager.ts";
+export type { AIManagerOptions, AIProviderInfo } from "./manager.ts";
+export { normalizeMessages } from "./types.ts";
+export type {
+  AIChatMessage,
+  AIChatRequest,
+  AIChatResponse,
+  AIChatRole,
+  AIProvider,
+  AIUsage,
+} from "./types.ts";
+export { ChatGPTProvider, createChatGPTProvider, DEFAULT_CHATGPT_MODEL } from "./chatgpt/index.ts";
+export type { ChatGPTProviderOptions, OpenAIHttpResponse, OpenAIFetch } from "./chatgpt/index.ts";
+export { ClaudeProvider, createClaudeProvider, DEFAULT_CLAUDE_MODEL } from "./claude/index.ts";
+export type { AnthropicHttpResponse, AnthropicFetch, ClaudeProviderOptions } from "./claude/index.ts";
