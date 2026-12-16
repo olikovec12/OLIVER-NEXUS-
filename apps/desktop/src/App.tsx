@@ -15,8 +15,9 @@ import { ModelLoader } from "./ModelLoader";
 import { GameRuntime } from "./GameRuntime";
 import { PublishPanel } from "./PublishPanel";
 import { SceneEditor } from "./SceneEditor";
+import { NotesPanel } from "./NotesPanel";
 
-type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor";
+type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
 type Conversation = { id: number; title: string };
 
@@ -36,6 +37,7 @@ const PANELS: { id: Panel; label: string }[] = [
   { id: "gameruntime", label: "Game Runtime" },
   { id: "publish", label: "Publish" },
   { id: "sceneeditor", label: "Scene Editor" },
+  { id: "notes", label: "Notes" },
 ];
 
 const MODELS = ["gpt-4o", "claude-sonnet", "local-ollama"];
@@ -264,6 +266,7 @@ export function App() {
           {panel === "gameruntime" && <GameRuntime />}
           {panel === "publish" && <PublishPanel />}
           {panel === "sceneeditor" && <SceneEditor />}
+          {panel === "notes" && <NotesPanel />}
         </section>
         {panel === "chat" && (
           <footer style={{ padding: 16, borderTop: "1px solid #ddd", display: "flex", flexDirection: "column", gap: 8 }}>
