@@ -42,4 +42,9 @@ contextBridge.exposeInMainWorld("nexus", {
   system: {
     info: () => invoke("system:info"),
   },
+  games: {
+    list: () => invoke("games:list"),
+    create: (input) => invoke("games:create", input),
+    remove: (id) => invoke("games:remove", id),
+  },
 });
