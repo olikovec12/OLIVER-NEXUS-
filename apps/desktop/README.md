@@ -1,11 +1,23 @@
 # apps/desktop/
 
-**Status: reserved, intentionally empty.**
+Desktop graphical interface for macOS and Windows (Electron + React).
 
-The desktop graphical interface for macOS and Windows will live here.
+Status: scaffolded (Task 34). Left menu, AI chat panel with model selector and
+message list, Workflow Studio / Projects / Settings placeholders. The app builds
+with Vite and runs under Electron.
 
-Rules for this directory:
+```bash
+cd apps/desktop
+npm install
+npm run dev        # Vite + Electron
+npm run build      # production bundle in dist/
+npm run typecheck  # TypeScript check
+```
 
-- It talks to NEXUS CORE only through the contracts in `shared/` and the channels in `core/communication/`.
-- It contains no automation logic of its own.
-- The UI framework (for example Electron or Tauri) has not been chosen yet. That decision is deferred to the stage that builds the interface.
+Rules:
+- Talks to NEXUS CORE only through contracts in `shared/` and channels in
+  `core/communication/`. No automation logic lives here.
+- Electron main process (`electron/main.cjs`) loads the Vite build or the dev
+  server. Preload exposes a minimal `window.nexus` bridge.
+- Dependencies are installed locally in `apps/desktop/node_modules` and are not
+  committed.
