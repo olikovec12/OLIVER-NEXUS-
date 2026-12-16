@@ -11,5 +11,8 @@ The Workflow Engine.
 - `connections.ts` — blocks and port connections with validation (Task 25),
   see `CONNECTIONS.md`. `createConnectionManager()` checks ports, port types,
   duplicates and cycles.
+- `execution.ts` — workflow execution (Task 26), see `EXECUTION.md`.
+  `createWorkflowExecutor({ run, confirm? })` runs a draft in dependency
+  order and requires confirmation for destructive blocks.
 
-Planned in later tasks: execution, error recovery, history and autosave.
+Planned in later tasks: error recovery, history and autosave.

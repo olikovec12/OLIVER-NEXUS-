@@ -26,3 +26,12 @@ export type {
   ConnectionEndpoint,
   ConnectionManagerOptions,
 } from "./connections.ts";
+export { WorkflowExecutorImpl, createWorkflowExecutor, validateWorkflowDraft } from "./execution.ts";
+export type {
+  WorkflowConfirm,
+  WorkflowExecutionResult,
+  WorkflowExecutorOptions,
+  WorkflowRunContext,
+  WorkflowStepResult,
+  WorkflowTaskRunner,
+} from "./execution.ts";
