@@ -10,8 +10,9 @@ import { Providers } from "./Providers";
 import { Viewer3D } from "./Viewer3D";
 import { GameProjects } from "./GameProjects";
 import { CreationPipeline } from "./CreationPipeline";
+import { ExportPanel } from "./ExportPanel";
 
-type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline";
+type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
 type Conversation = { id: number; title: string };
 
@@ -26,6 +27,7 @@ const PANELS: { id: Panel; label: string }[] = [
   { id: "viewer3d", label: "3D Viewer" },
   { id: "games", label: "Game Projects" },
   { id: "pipeline", label: "Creation Pipeline" },
+  { id: "export", label: "Export Data" },
 ];
 
 const MODELS = ["gpt-4o", "claude-sonnet", "local-ollama"];
@@ -249,6 +251,7 @@ export function App() {
           {panel === "viewer3d" && <Viewer3D />}
           {panel === "games" && <GameProjects />}
           {panel === "pipeline" && <CreationPipeline />}
+          {panel === "export" && <ExportPanel />}
         </section>
         {panel === "chat" && (
           <footer style={{ padding: 16, borderTop: "1px solid #ddd", display: "flex", flexDirection: "column", gap: 8 }}>
