@@ -59,6 +59,32 @@ function writeSettings(settings) {
 }
 let settings = Object.assign({ theme: "light", defaultModel: "gpt-4o", workspacePath: "/workspace" }, readSettings());
 
+const APPS_FILE = path.join(app.getPath("userData"), "apps.json");
+function readApps() {
+  try {
+    const raw = fs.readFileSync(APPS_FILE, "utf8");
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch (error) {
+    return null;
+  }
+}
+function writeApps(apps) {
+  try {
+    fs.mkdirSync(path.dirname(APPS_FILE), { recursive: true });
+    fs.writeFileSync(APPS_FILE, JSON.stringify(apps, null, 2), "utf8");
+  } catch (error) {}
+}
+let apps = readApps();
+if (apps === null) {
+  apps = [
+    { id: "core", name: "OLIVER NEXUS Core", version: "1.0.0", status: "running" },
+    { id: "runner", name: "Workflow Runner", version: "0.9.0", status: "stopped" },
+    { id: "assistant", name: "AI Assistant", version: "1.2.0", status: "not installed" },
+  ];
+  writeApps(apps);
+}
+
 let projects = readProjects();
 if (projects.length === 0) {
   projects = [{ id: "demo", name: "Demo Project", type: "workflow", status: "open", path: "/projects/demo", lastOpened: "2026-12-15" }];
@@ -168,9 +194,22 @@ app.whenReady().then(() => {
     return { text: `Model ${model} received: ${text}${attachment}`, model };
   });
 
-  ipcMain.handle("apps:list", async () => [
-    { id: "core", name: "OLIVER NEXUS Core", version: "1.0.0", status: "running" },
-  ]);
+  ipcMain.handle("apps:list", async () => apps);
+
+  ipcMain.handle("apps:install", async (_event, id) => {
+    apps = apps.map((a) => (a.id === id ? { ...a, status: "installed" } : a));
+    writeApps(apps);
+  });
+
+  ipcMain.handle("apps:start", async (_event, id) => {
+    apps = apps.map((a) => (a.id === id ? { ...a, status: "running" } : a));
+    writeApps(apps);
+  });
+
+  ipcMain.handle("apps:stop", async (_event, id) => {
+    apps = apps.map((a) => (a.id === id ? { ...a, status: "stopped" } : a));
+    writeApps(apps);
+  });
 
   ipcMain.handle("tests:run", async (_event, name) => ({
     name: String(name),

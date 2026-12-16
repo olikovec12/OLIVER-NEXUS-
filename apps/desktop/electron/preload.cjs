@@ -25,6 +25,9 @@ contextBridge.exposeInMainWorld("nexus", {
   },
   apps: {
     list: () => invoke("apps:list"),
+    install: (id) => invoke("apps:install", id),
+    start: (id) => invoke("apps:start", id),
+    stop: (id) => invoke("apps:stop", id),
   },
   settings: {
     get: () => invoke("settings:get"),
