@@ -276,7 +276,7 @@ export function App() {
       <main style={{ flex: 1, display: "flex", flexDirection: "column" }}>
         <header style={{ padding: 16, borderBottom: "1px solid #ddd", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <strong>{PANELS.find((item) => item.id === panel)?.label}</strong>
-          <span style={{ fontSize: 12, padding: "4px 8px", borderRadius: 999, background: connected ? "#e6f4ea" : "#f2f2f2", color: connected ? "#0a0" ? "#137333" : "#555" }}>
+          <span style={{ fontSize: 12, padding: "4px 8px", borderRadius: 999, background: connected ? "#e6f4ea" : "#f2f2f2", color: connected ? "#137333" : "#555" }}>
             {connected ? `Core: ${coreState}` : "Browser mode"}
           </span>
           {panel === "chat" && (

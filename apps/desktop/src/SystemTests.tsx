@@ -56,6 +56,9 @@ export function SystemTests() {
           {passedCount}/{tests.length} passed
         </span>
       </div>
+      <p style={{ margin: 0, fontSize: 12, color: "#555" }}>
+        Desktop system tests use a simulated runner. Real verification is done with npm run check.
+      </p>
       <div style={{ flex: 1, overflow: "auto", border: "1px solid #ddd", borderRadius: 8 }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
