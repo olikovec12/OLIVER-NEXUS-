@@ -24,6 +24,7 @@ Automated tests that cover the whole repository.
 | `database-projects.test.ts` | SQLite database: project repository CRUD and search, project persistence through the Project Manager and `SqliteProjectStore`, missing directories, configuration persistence, operation history and NEXUS CORE module integration. |
 | `security.test.ts` | Security system: built-in and custom roles, wildcard permissions, users, sessions, user and module authorization, confirmations, protected execution, redacted audit log, events and NEXUS CORE module integration. |
 | `security-secrets.test.ts` | Security system: in-memory and encrypted secret storage, secure configuration, masking, safe file guard path checks and confirmed deletion. |
+| `core-integration.test.ts` | Cross-system integration and regression tests: full core stack boot and shutdown order, complete project workflow through security, files, projects and SQLite, database and project consistency across restarts, communication with security and redaction, concurrent requests, option validation consistency and secret redaction across boundaries. |
 
 Run from the repository root:
 
