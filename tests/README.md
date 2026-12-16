@@ -15,6 +15,8 @@ Automated tests that cover the whole repository.
 | `communication-requests.test.ts` | Request/response matching, error responses, timeouts, cancellation, pending cleanup, authorization, anti-spoofing, concurrency and participant handles. |
 | `communication-concurrency.test.ts` | Timeouts, permissions, concurrent communication and participant handles. |
 | `channels.test.ts` | Channel Manager and manager integration: channel creation and deletion, subscribe/unsubscribe, multiple subscribers and handlers, broadcasting, handler failure isolation, owner checks, channel permissions and channel validation. |
+| `file-operations.test.ts` | File management: create, read, update, delete, copy, move, rename, directory create/list/search/rename/delete, file information, overwrite protection, destructive confirmation, invalid options and NEXUS CORE module integration. |
+| `file-safety.test.ts` | File management safety: invalid paths, path traversal, symlink escapes, approved root validation and permission failures. |
 
 Run from the repository root:
 
@@ -24,6 +26,6 @@ npm run typecheck  # TypeScript only
 npm test           # tests only
 ```
 
-Tests use the built-in Node.js test runner (`node:test`) with Node's native TypeScript support, so there is no test framework dependency. Tests never touch the network or the real file system outside the repository, and they do not depend on the operating system's path separator or line ending, so they run the same on Windows and macOS.
+Tests use the built-in Node.js test runner (`node:test`) with Node's native TypeScript support, so there is no test framework dependency. Tests never touch the network. File, project and database tests use temporary directories under the operating system temp directory and remove them afterwards. Tests do not depend on the operating system's path separator or line ending, so they run the same on Windows and macOS. Permission tests are skipped on Windows and when tests run as root.
 
 Module-specific tests can later live next to the module they cover; `tests/` holds cross-cutting and integration tests.
