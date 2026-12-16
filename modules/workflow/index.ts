@@ -20,3 +20,9 @@ export type {
   BlockType,
   VisualBlock,
 } from "./blocks.ts";
+export { ConnectionManager, createConnectionManager } from "./connections.ts";
+export type {
+  BlockConnection,
+  ConnectionEndpoint,
+  ConnectionManagerOptions,
+} from "./connections.ts";
