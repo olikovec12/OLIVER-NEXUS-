@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { WorkflowStudio } from "./WorkflowStudio";
 import { ApplicationManager } from "./ApplicationManager";
+import { ProjectManager } from "./ProjectManager";
 
 type Panel = "chat" | "workflow" | "projects" | "settings";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
@@ -172,7 +173,7 @@ export function App() {
             </div>
           )}
           {panel === "workflow" && <WorkflowStudio />}
-          {panel === "projects" && <ApplicationManager />}
+          {panel === "projects" && <ProjectManager />}
           {panel === "settings" && <p>Settings placeholder.</p>}
         </section>
         {panel === "chat" && (
