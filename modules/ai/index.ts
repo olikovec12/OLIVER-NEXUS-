@@ -33,3 +33,11 @@ export type {
   ModelSelectorOptions,
   SelectModelRequest,
 } from "./model-selection.ts";
+export { TaskPlannerImpl, createTaskPlanner, orderTasks, parseTaskPlan } from "./task-planning.ts";
+export type {
+  PlannedTask,
+  TaskPlan,
+  TaskPlanOptions,
+  TaskPlanResult,
+  TaskPlannerOptions,
+} from "./task-planning.ts";
