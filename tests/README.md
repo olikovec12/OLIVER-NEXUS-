@@ -11,6 +11,10 @@ Automated tests that cover the whole repository.
 | `config.test.ts` | Schema defaults, typed values, custom validation, atomic `load`, unknown keys, environment variables, required values, freezing and hiding sensitive values. |
 | `logger.test.ts` | Levels and thresholds, child scopes, redaction of messages and context, failing sinks, console sink streams and the memory sink limit. |
 | `redaction.test.ts` | Sensitive keys, tokens and keys inside text, URL credentials, `Error`, `Map` and `Set` values, circular references, depth limit, custom options and immutability of input. |
+| `communication.test.ts` | Communication Manager: participant registration and removal, message sending and routing, unified message format, validation, request/response matching, error responses, timeouts, cancellation, pending request cleanup, authorization, anti-spoofing, redaction, error handling, concurrency and participant handles. |
+| `communication-requests.test.ts` | Request/response matching, error responses, timeouts, cancellation, pending cleanup, authorization, anti-spoofing, concurrency and participant handles. |
+| `communication-concurrency.test.ts` | Timeouts, permissions, concurrent communication and participant handles. |
+| `channels.test.ts` | Channel Manager and manager integration: channel creation and deletion, subscribe/unsubscribe, multiple subscribers and handlers, broadcasting, handler failure isolation, owner checks, channel permissions and channel validation. |
 
 Run from the repository root:
 
