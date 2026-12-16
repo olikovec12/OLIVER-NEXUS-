@@ -1,11 +1,14 @@
 # modules/ai/
 
-**Status: reserved, intentionally empty.**
+The AI Engine. Shared provider types live in `types.ts` (`AIProvider`,
+`AIChatRequest`, `AIChatResponse`, `normalizeMessages`).
 
-The AI Engine. Planned responsibilities:
+Implemented integrations:
 
-- A provider-independent interface for AI models.
-- Individual provider integrations behind that interface.
-- Turning user intent into actions that the Workflow Engine can run.
+- `chatgpt/` — OpenAI Chat Completions API (Task 17).
 
-No AI integrations are implemented yet.
+Planned in later tasks: Claude integration, AI manager, model selection,
+natural-language requests, task planning and workflow generation.
+
+No provider has access to local files or the machine. Providers only send
+requests to their HTTP APIs with keys from environment variables.
