@@ -8,8 +8,9 @@ import { SystemTests } from "./SystemTests";
 import { DeveloperCenter } from "./DeveloperCenter";
 import { Providers } from "./Providers";
 import { Viewer3D } from "./Viewer3D";
+import { GameProjects } from "./GameProjects";
 
-type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d";
+type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
 type Conversation = { id: number; title: string };
 
@@ -22,6 +23,7 @@ const PANELS: { id: Panel; label: string }[] = [
   { id: "developer", label: "Developer Center" },
   { id: "providers", label: "AI Providers" },
   { id: "viewer3d", label: "3D Viewer" },
+  { id: "games", label: "Game Projects" },
 ];
 
 const MODELS = ["gpt-4o", "claude-sonnet", "local-ollama"];
@@ -243,6 +245,7 @@ export function App() {
           {panel === "developer" && <DeveloperCenter />}
           {panel === "providers" && <Providers />}
           {panel === "viewer3d" && <Viewer3D />}
+          {panel === "games" && <GameProjects />}
         </section>
         {panel === "chat" && (
           <footer style={{ padding: 16, borderTop: "1px solid #ddd", display: "flex", flexDirection: "column", gap: 8 }}>
