@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getNexus } from "./nexus";
 import { ApplicationManager } from "./ApplicationManager";
 
 export function Settings() {
@@ -6,10 +7,39 @@ export function Settings() {
   const [defaultModel, setDefaultModel] = useState("gpt-4o");
   const [workspacePath, setWorkspacePath] = useState("/workspace");
   const [saved, setSaved] = useState(false);
+  const [status, setStatus] = useState("");
 
-  function save() {
+  useEffect(() => {
+    const bridge = getNexus();
+    if (bridge === null) return;
+    bridge.settings
+      .get()
+      .then((s) => {
+        setTheme(s.theme === "dark" ? "dark" : "light");
+        setDefaultModel(s.defaultModel);
+        setWorkspacePath(s.workspacePath);
+      })
+      .catch(() => {});
+  }, []);
+
+  async function save() {
+    const bridge = getNexus();
+    if (bridge !== null) {
+      try {
+        await bridge.settings.set({ theme, defaultModel, workspacePath });
+        setStatus("Saved to NEXUS CORE.");
+      } catch (error) {
+        setStatus(`Save failed: ${String(error)}`);
+        return;
+      }
+    } else {
+      setStatus("Browser mode: not persisted.");
+    }
     setSaved(true);
-    window.setTimeout(() => setSaved(false), 1500);
+    window.setTimeout(() => {
+      setSaved(false);
+      setStatus("");
+    }, 1500);
   }
 
   return (
@@ -53,6 +83,7 @@ export function Settings() {
           Save
         </button>
         {saved && <span style={{ color: "#0a0" }}>Saved.</span>}
+        {status && <span style={{ color: "#555", fontSize: 12 }}>{status}</span>}
       </div>
     </div>
   );

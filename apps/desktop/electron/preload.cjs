@@ -26,6 +26,10 @@ contextBridge.exposeInMainWorld("nexus", {
   apps: {
     list: () => invoke("apps:list"),
   },
+  settings: {
+    get: () => invoke("settings:get"),
+    set: (input) => invoke("settings:set", input),
+  },
   tests: {
     run: (name) => invoke("tests:run", name),
   },

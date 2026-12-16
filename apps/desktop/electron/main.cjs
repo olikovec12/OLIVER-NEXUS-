@@ -41,6 +41,24 @@ function writeWorkflows(workflows) {
 }
 let workflows = readWorkflows();
 
+const SETTINGS_FILE = path.join(app.getPath("userData"), "settings.json");
+function readSettings() {
+  try {
+    const raw = fs.readFileSync(SETTINGS_FILE, "utf8");
+    const parsed = JSON.parse(raw);
+    return typeof parsed === "object" && parsed !== null ? parsed : {};
+  } catch (error) {
+    return {};
+  }
+}
+function writeSettings(settings) {
+  try {
+    fs.mkdirSync(path.dirname(SETTINGS_FILE), { recursive: true });
+    fs.writeFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2), "utf8");
+  } catch (error) {}
+}
+let settings = Object.assign({ theme: "light", defaultModel: "gpt-4o", workspacePath: "/workspace" }, readSettings());
+
 let projects = readProjects();
 if (projects.length === 0) {
   projects = [{ id: "demo", name: "Demo Project", type: "workflow", status: "open", path: "/projects/demo", lastOpened: "2026-12-15" }];
@@ -124,6 +142,19 @@ app.whenReady().then(() => {
   ipcMain.handle("workflows:remove", async (_event, id) => {
     workflows = workflows.filter((w) => w.id !== id);
     writeWorkflows(workflows);
+  });
+
+  ipcMain.handle("settings:get", async () => ({
+    theme: settings.theme,
+    defaultModel: settings.defaultModel,
+    workspacePath: settings.workspacePath,
+  }));
+
+  ipcMain.handle("settings:set", async (_event, input) => {
+    if (input && typeof input.theme === "string") settings.theme = input.theme;
+    if (input && typeof input.defaultModel === "string") settings.defaultModel = input.defaultModel;
+    if (input && typeof input.workspacePath === "string") settings.workspacePath = input.workspacePath;
+    writeSettings(settings);
   });
 
   ipcMain.handle("ai:models", async () => ["gpt-4o", "claude-sonnet", "local-ollama"]);

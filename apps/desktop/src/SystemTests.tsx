@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getNexus } from "./nexus";
 
 type TestStatus = "pending" | "running" | "passed" | "failed";
 type TestCase = { id: number; name: string; status: TestStatus };
@@ -17,10 +18,20 @@ export function SystemTests() {
 
   async function runAll() {
     setRunning(true);
+    const bridge = getNexus();
     for (const test of tests) {
       setTests((current) => current.map((item) => (item.id === test.id ? { ...item, status: "running" } : item)));
-      await new Promise((resolve) => window.setTimeout(resolve, 300));
-      const passed = Math.random() > 0.1;
+      let passed = Math.random() > 0.1;
+      if (bridge !== null) {
+        try {
+          const result = await bridge.tests.run(test.name);
+          passed = result.passed;
+        } catch {
+          passed = false;
+        }
+      } else {
+        await new Promise((resolve) => window.setTimeout(resolve, 300));
+      }
       setTests((current) => current.map((item) => (item.id === test.id ? { ...item, status: passed ? "passed" : "failed" } : item)));
     }
     setRunning(false);
