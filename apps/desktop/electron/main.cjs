@@ -23,6 +23,24 @@ function writeProjects(projects) {
   }
 }
 
+const WORKFLOWS_FILE = path.join(app.getPath("userData"), "workflows.json");
+function readWorkflows() {
+  try {
+    const raw = fs.readFileSync(WORKFLOWS_FILE, "utf8");
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    return [];
+  }
+}
+function writeWorkflows(workflows) {
+  try {
+    fs.mkdirSync(path.dirname(WORKFLOWS_FILE), { recursive: true });
+    fs.writeFileSync(WORKFLOWS_FILE, JSON.stringify(workflows, null, 2), "utf8");
+  } catch (error) {}
+}
+let workflows = readWorkflows();
+
 let projects = readProjects();
 if (projects.length === 0) {
   projects = [{ id: "demo", name: "Demo Project", type: "workflow", status: "open", path: "/projects/demo", lastOpened: "2026-12-15" }];
@@ -84,6 +102,28 @@ app.whenReady().then(() => {
   ipcMain.handle("projects:remove", async (_event, id) => {
     projects = projects.filter((item) => item.id !== id);
     writeProjects(projects);
+  });
+
+  ipcMain.handle("workflows:list", async () => workflows.map((w) => ({ id: w.id, name: w.name })));
+
+  ipcMain.handle("workflows:save", async (_event, input) => {
+    const name = input && input.name ? String(input.name).trim() : "";
+    if (name.length === 0) throw new Error("Workflow name is required");
+    const entry = { id: String(Date.now()), name, nodes: input.nodes, edges: input.edges };
+    workflows = [...workflows, entry];
+    writeWorkflows(workflows);
+    return { id: entry.id, name: entry.name };
+  });
+
+  ipcMain.handle("workflows:load", async (_event, id) => {
+    const entry = workflows.find((w) => w.id === id);
+    if (!entry) throw new Error(`Workflow not found: ${id}`);
+    return { name: entry.name, nodes: entry.nodes, edges: entry.edges };
+  });
+
+  ipcMain.handle("workflows:remove", async (_event, id) => {
+    workflows = workflows.filter((w) => w.id !== id);
+    writeWorkflows(workflows);
   });
 
   ipcMain.handle("ai:models", async () => ["gpt-4o", "claude-sonnet", "local-ollama"]);

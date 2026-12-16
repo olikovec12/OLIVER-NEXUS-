@@ -11,6 +11,12 @@ contextBridge.exposeInMainWorld("nexus", {
     chat: (input) => invoke("ai:chat", input),
   },
   coreStatus: () => invoke("core:status"),
+  workflows: {
+    list: () => invoke("workflows:list"),
+    save: (input) => invoke("workflows:save", input),
+    load: (id) => invoke("workflows:load", id),
+    remove: (id) => invoke("workflows:remove", id),
+  },
   projects: {
     list: () => invoke("projects:list"),
     create: (input) => invoke("projects:create", input),
