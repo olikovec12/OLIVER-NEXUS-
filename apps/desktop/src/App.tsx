@@ -12,8 +12,9 @@ import { GameProjects } from "./GameProjects";
 import { CreationPipeline } from "./CreationPipeline";
 import { ExportPanel } from "./ExportPanel";
 import { ModelLoader } from "./ModelLoader";
+import { GameRuntime } from "./GameRuntime";
 
-type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader";
+type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
 type Conversation = { id: number; title: string };
 
@@ -30,6 +31,7 @@ const PANELS: { id: Panel; label: string }[] = [
   { id: "pipeline", label: "Creation Pipeline" },
   { id: "export", label: "Export Data" },
   { id: "modelloader", label: "3D Model Loader" },
+  { id: "gameruntime", label: "Game Runtime" },
 ];
 
 const MODELS = ["gpt-4o", "claude-sonnet", "local-ollama"];
@@ -255,6 +257,7 @@ export function App() {
           {panel === "pipeline" && <CreationPipeline />}
           {panel === "export" && <ExportPanel />}
           {panel === "modelloader" && <ModelLoader />}
+          {panel === "gameruntime" && <GameRuntime />}
         </section>
         {panel === "chat" && (
           <footer style={{ padding: 16, borderTop: "1px solid #ddd", display: "flex", flexDirection: "column", gap: 8 }}>
