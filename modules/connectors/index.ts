@@ -1,5 +1,17 @@
 export { ConnectorManager, createConnectorManager } from "./manager.ts";
 export {
+  ApplicationDetector,
+  createApplicationDetector,
+  defaultApplicationDefinitions,
+} from "./detection.ts";
+export type {
+  ApplicationDefinition,
+  ApplicationDetectorOptions,
+  CommandRunner,
+  DetectedApplication,
+  SupportedPlatform,
+} from "./detection.ts";
+export {
   ConnectorInstallationManager,
   createConnectorInstallationManager,
 } from "./installation.ts";
