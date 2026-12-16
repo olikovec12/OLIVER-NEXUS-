@@ -40,8 +40,9 @@ import { PasswordPanel } from "./PasswordPanel";
 import { WordCountPanel } from "./WordCountPanel";
 import { DiffPanel } from "./DiffPanel";
 import { BaseConverterPanel } from "./BaseConverterPanel";
+import { JsonFormatPanel } from "./JsonFormatPanel";
 
-type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer" | "markdown" | "json" | "colors" | "about" | "datetime" | "random" | "textcase" | "base64" | "urlencode" | "hash" | "lorem" | "regex" | "colorconv" | "unitconv" | "jwt" | "timestamp" | "uuid" | "password" | "wordcount" | "diff" | "baseconv";
+type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer" | "markdown" | "json" | "colors" | "about" | "datetime" | "random" | "textcase" | "base64" | "urlencode" | "hash" | "lorem" | "regex" | "colorconv" | "unitconv" | "jwt" | "timestamp" | "uuid" | "password" | "wordcount" | "diff" | "baseconv" | "jsonfmt";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
 type Conversation = { id: number; title: string };
 
@@ -86,6 +87,7 @@ const PANELS: { id: Panel; label: string }[] = [
   { id: "wordcount", label: "Word Count" },
   { id: "diff", label: "Diff" },
   { id: "baseconv", label: "Base Converter" },
+  { id: "jsonfmt", label: "JSON Format" },
 ];
 
 const MODELS = ["gpt-4o", "claude-sonnet", "local-ollama"];
@@ -339,6 +341,7 @@ export function App() {
           {panel === "wordcount" && <WordCountPanel />}
           {panel === "diff" && <DiffPanel />}
           {panel === "baseconv" && <BaseConverterPanel />}
+          {panel === "jsonfmt" && <JsonFormatPanel />}
         </section>
         {panel === "chat" && (
           <footer style={{ padding: 16, borderTop: "1px solid #ddd", display: "flex", flexDirection: "column", gap: 8 }}>
