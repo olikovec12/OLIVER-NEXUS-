@@ -27,8 +27,9 @@ import { DateTimePanel } from "./DateTimePanel";
 import { RandomPanel } from "./RandomPanel";
 import { TextCasePanel } from "./TextCasePanel";
 import { Base64Panel } from "./Base64Panel";
+import { UrlEncodePanel } from "./UrlEncodePanel";
 
-type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer" | "markdown" | "json" | "colors" | "about" | "datetime" | "random" | "textcase" | "base64";
+type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer" | "markdown" | "json" | "colors" | "about" | "datetime" | "random" | "textcase" | "base64" | "urlencode";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
 type Conversation = { id: number; title: string };
 
@@ -60,6 +61,7 @@ const PANELS: { id: Panel; label: string }[] = [
   { id: "random", label: "Random" },
   { id: "textcase", label: "Text Case" },
   { id: "base64", label: "Base64" },
+  { id: "urlencode", label: "URL Encode" },
 ];
 
 const MODELS = ["gpt-4o", "claude-sonnet", "local-ollama"];
@@ -300,6 +302,7 @@ export function App() {
           {panel === "random" && <RandomPanel />}
           {panel === "textcase" && <TextCasePanel />}
           {panel === "base64" && <Base64Panel />}
+          {panel === "urlencode" && <UrlEncodePanel />}
         </section>
         {panel === "chat" && (
           <footer style={{ padding: 16, borderTop: "1px solid #ddd", display: "flex", flexDirection: "column", gap: 8 }}>
