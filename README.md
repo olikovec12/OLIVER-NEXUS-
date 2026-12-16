@@ -2,7 +2,7 @@
 
 OLIVER NEXUS is a universal desktop automation platform for macOS and Windows. It connects desktop applications, AI models and automated workflows into one system that the user controls from a single desktop interface.
 
-> **Status: Task 5 (Project Management).** The project structure from Task 1, NEXUS CORE in `core/engine/`, the Module Communication System in `core/communication/`, the File Management System in `modules/storage/files/` and the Project Management System in `modules/storage/projects/` are implemented and tested. There is no GUI, AI integration, connector or Workflow Engine yet.
+> **Status: Task 6 (SQLite Database).** The project structure from Task 1, NEXUS CORE in `core/engine/`, the Module Communication System in `core/communication/`, the File Management System in `modules/storage/files/`, the Project Management System in `modules/storage/projects/` and the SQLite Database System in `modules/storage/database/` are implemented and tested. There is no GUI, AI integration, connector or Workflow Engine yet.
 
 ## NEXUS CORE at a glance
 
@@ -81,6 +81,19 @@ See [`modules/storage/files/README.md`](modules/storage/files/README.md) for the
 
 See [`modules/storage/projects/README.md`](modules/storage/projects/README.md) for the full API.
 
+## SQLite Database System at a glance
+
+`modules/storage/database/` provides local persistence with the built-in Node.js `node:sqlite` module (no extra dependency):
+
+- **Database engine**: open, initialization with migrations, shutdown and consistent connection error handling.
+- **Schema**: projects, project metadata, file metadata, application configuration, operation history and migration tracking.
+- **Operations**: create, read, update, delete, search and transactions (with nested savepoints).
+- **Migrations**: version tracking, safe transactional updates and rollback (`up` and `down` functions).
+- **Reliability**: integrity checks, backup with `VACUUM INTO`, restore, transaction safety and consistent `DB_*` errors.
+- **Integration**: `SqliteProjectStore` persists projects from the Project Management System, configuration is stored in `app_config`, and NEXUS CORE logging is used throughout.
+
+See [`modules/storage/database/README.md`](modules/storage/database/README.md) for the full API.
+
 ## Architecture
 
 OLIVER NEXUS is built around a small central layer, NEXUS CORE, and independent modules that plug into it.
@@ -135,8 +148,8 @@ Main parts of the planned system:
 | `modules/connectors/` | Application connectors. |
 | `modules/ai/` | AI Engine and AI provider integrations. |
 | `modules/workflow/` | Workflow Engine. |
-| `modules/storage/` | Local storage, project and file management. File management (`files/`) and project management (`projects/`) are **implemented**. |
-| `database/` | Database schema, migrations and seed data. |
+| `modules/storage/` | Local storage, project and file management. File management (`files/`), project management (`projects/`) and the SQLite database (`database/`) are **implemented**. |
+| `database/` | Database schema, migrations and seed data. The SQLite schema and migrations are implemented in `modules/storage/database/`. |
 | `shared/` | Types and utilities used across the platform. |
 | `tests/` | Cross-cutting automated tests. |
 
@@ -145,12 +158,14 @@ Each directory has its own `README.md` describing its role and current status. D
 ## Technology
 
 - **Language:** TypeScript (strict mode)
-- **Runtime:** Node.js 22 or newer (see `.nvmrc`)
+- **Runtime:** Node.js 22 or newer (see `.nvmrc`); the database uses the built-in `node:sqlite` module
 - **Package management:** npm, with workspaces prepared for `apps/*`, `core/*`, `modules/*` and `shared`
 - **Testing:** built-in Node.js test runner (`node:test`)
 - **Dev dependencies:** `typescript` and `@types/node` only
 
-Not decided yet, and deferred to the stage that needs them: desktop UI framework, database engine, AI providers and the cloud backend.
+Database engine: SQLite through the built-in `node:sqlite` module.
+
+Not decided yet, and deferred to the stage that needs them: desktop UI framework, AI providers and the cloud backend.
 
 ## Getting started
 
