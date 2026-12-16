@@ -111,6 +111,28 @@ if (providers === null) {
   writeProviders(providers);
 }
 
+const GAMES_FILE = path.join(app.getPath("userData"), "games.json");
+function readGames() {
+  try {
+    const raw = fs.readFileSync(GAMES_FILE, "utf8");
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch (error) {
+    return null;
+  }
+}
+function writeGames(games) {
+  try {
+    fs.mkdirSync(path.dirname(GAMES_FILE), { recursive: true });
+    fs.writeFileSync(GAMES_FILE, JSON.stringify(games, null, 2), "utf8");
+  } catch (error) {}
+}
+let games = readGames();
+if (games === null) {
+  games = [];
+  writeGames(games);
+}
+
 let projects = readProjects();
 if (projects.length === 0) {
   projects = [{ id: "demo", name: "Demo Project", type: "workflow", status: "open", path: "/projects/demo", lastOpened: "2026-12-15" }];
@@ -231,6 +253,22 @@ app.whenReady().then(() => {
   ipcMain.handle("ai:disconnect", async (_event, id) => {
     providers = providers.map((p) => (p.id === String(id) ? { ...p, connected: false } : p));
     writeProviders(providers);
+  });
+
+  ipcMain.handle("games:list", async () => games);
+
+  ipcMain.handle("games:create", async (_event, input) => {
+    const name = input && input.name ? String(input.name).trim() : "";
+    if (name.length === 0) throw new Error("Game name is required");
+    const entry = { id: String(Date.now()), name, engine: input && input.engine ? String(input.engine) : "canvas", status: "draft" };
+    games = [...games, entry];
+    writeGames(games);
+    return entry;
+  });
+
+  ipcMain.handle("games:remove", async (_event, id) => {
+    games = games.filter((g) => g.id !== String(id));
+    writeGames(games);
   });
 
   ipcMain.handle("apps:list", async () => apps);
