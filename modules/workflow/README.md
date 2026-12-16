@@ -6,9 +6,10 @@ The Workflow Engine.
   `GENERATOR.md`. `generateWorkflow(plan, options?)` turns the steps of a
   `TaskPlan` into task blocks in dependency order and adds one edge per
   dependency.
+- `blocks.ts` — visual block types and the block registry (Task 24), see
+  `BLOCKS.md`. Built-in blocks: `start`, `task`, `condition`, `end`.
 
 Planned in later tasks:
 
-- Visual blocks and the block registry (Task 24).
 - Block connections and validation (Task 25).
 - Execution, error recovery, history and autosave.
