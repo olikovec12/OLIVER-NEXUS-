@@ -10,6 +10,7 @@ Local storage, project and file management.
 | `projects/` | **Implemented.** Projects, registry, metadata, tracked files and project states. See [`projects/README.md`](projects/README.md). |
 | `database/` | **Implemented.** SQLite engine, schema, migrations, CRUD, transactions, backup and restore, and SQLite project persistence. See [`database/README.md`](database/README.md). |
 | `cloud/` | **Implemented.** Cloud storage connection profiles with env-based credentials (Task 30). See [`cloud/README.md`](cloud/README.md). |
+| `backup.ts` | **Implemented.** Backup snapshots, restore and in-memory store (Task 33). |
 
 Responsibilities:
 
