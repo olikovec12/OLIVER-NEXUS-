@@ -1,0 +1,25 @@
+{
+  "name": "oliver-nexus",
+  "version": "0.0.0",
+  "private": true,
+  "description": "OLIVER NEXUS - universal desktop automation platform for macOS and Windows.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/*",
+    "core/*",
+    "modules/*",
+    "shared"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "check": "npm run typecheck && npm run test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}
