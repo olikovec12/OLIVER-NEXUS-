@@ -13,3 +13,15 @@ export { ChatGPTProvider, createChatGPTProvider, DEFAULT_CHATGPT_MODEL } from ".
 export type { ChatGPTProviderOptions, OpenAIHttpResponse, OpenAIFetch } from "./chatgpt/index.ts";
 export { ClaudeProvider, createClaudeProvider, DEFAULT_CLAUDE_MODEL } from "./claude/index.ts";
 export type { AnthropicHttpResponse, AnthropicFetch, ClaudeProviderOptions } from "./claude/index.ts";
+export {
+  NaturalLanguageProcessorImpl,
+  createNaturalLanguageProcessor,
+  parseNaturalLanguageIntent,
+} from "./natural-language.ts";
+export type {
+  NaturalLanguageAction,
+  NaturalLanguageIntent,
+  NaturalLanguageInterpretOptions,
+  NaturalLanguageInterpretResult,
+  NaturalLanguageProcessorOptions,
+} from "./natural-language.ts";
