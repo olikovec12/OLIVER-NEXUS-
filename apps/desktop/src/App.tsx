@@ -37,8 +37,9 @@ import { JwtPanel } from "./JwtPanel";
 import { TimestampPanel } from "./TimestampPanel";
 import { UuidPanel } from "./UuidPanel";
 import { PasswordPanel } from "./PasswordPanel";
+import { WordCountPanel } from "./WordCountPanel";
 
-type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer" | "markdown" | "json" | "colors" | "about" | "datetime" | "random" | "textcase" | "base64" | "urlencode" | "hash" | "lorem" | "regex" | "colorconv" | "unitconv" | "jwt" | "timestamp" | "uuid" | "password";
+type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer" | "markdown" | "json" | "colors" | "about" | "datetime" | "random" | "textcase" | "base64" | "urlencode" | "hash" | "lorem" | "regex" | "colorconv" | "unitconv" | "jwt" | "timestamp" | "uuid" | "password" | "wordcount";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
 type Conversation = { id: number; title: string };
 
@@ -80,6 +81,7 @@ const PANELS: { id: Panel; label: string }[] = [
   { id: "timestamp", label: "Timestamp" },
   { id: "uuid", label: "UUID" },
   { id: "password", label: "Password" },
+  { id: "wordcount", label: "Word Count" },
 ];
 
 const MODELS = ["gpt-4o", "claude-sonnet", "local-ollama"];
@@ -330,6 +332,7 @@ export function App() {
           {panel === "timestamp" && <TimestampPanel />}
           {panel === "uuid" && <UuidPanel />}
           {panel === "password" && <PasswordPanel />}
+          {panel === "wordcount" && <WordCountPanel />}
         </section>
         {panel === "chat" && (
           <footer style={{ padding: 16, borderTop: "1px solid #ddd", display: "flex", flexDirection: "column", gap: 8 }}>
