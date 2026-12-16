@@ -2,9 +2,9 @@
 
 Desktop graphical interface for macOS and Windows (Electron + React).
 
-Status: Tasks 34-38. Left menu, AI chat, Workflow Studio node editor,
-Application Manager, Project Manager with create/open/delete (confirm).
-Settings placeholder. The app builds with Vite and runs under Electron.
+Status: Tasks 34-39. Left menu, AI chat, Workflow Studio node editor,
+Application Manager, Project Manager, Settings (theme, model, paths,
+applications). The app builds with Vite and runs under Electron.
 
 ```bash
 cd apps/desktop

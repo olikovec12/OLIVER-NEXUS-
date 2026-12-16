@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { WorkflowStudio } from "./WorkflowStudio";
 import { ApplicationManager } from "./ApplicationManager";
 import { ProjectManager } from "./ProjectManager";
+import { Settings } from "./Settings";
 
 type Panel = "chat" | "workflow" | "projects" | "settings";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
@@ -174,7 +175,7 @@ export function App() {
           )}
           {panel === "workflow" && <WorkflowStudio />}
           {panel === "projects" && <ProjectManager />}
-          {panel === "settings" && <p>Settings placeholder.</p>}
+          {panel === "settings" && <Settings />}
         </section>
         {panel === "chat" && (
           <footer style={{ padding: 16, borderTop: "1px solid #ddd", display: "flex", flexDirection: "column", gap: 8 }}>
