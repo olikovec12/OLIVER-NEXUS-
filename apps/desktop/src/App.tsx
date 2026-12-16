@@ -39,8 +39,9 @@ import { UuidPanel } from "./UuidPanel";
 import { PasswordPanel } from "./PasswordPanel";
 import { WordCountPanel } from "./WordCountPanel";
 import { DiffPanel } from "./DiffPanel";
+import { BaseConverterPanel } from "./BaseConverterPanel";
 
-type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer" | "markdown" | "json" | "colors" | "about" | "datetime" | "random" | "textcase" | "base64" | "urlencode" | "hash" | "lorem" | "regex" | "colorconv" | "unitconv" | "jwt" | "timestamp" | "uuid" | "password" | "wordcount" | "diff";
+type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer" | "markdown" | "json" | "colors" | "about" | "datetime" | "random" | "textcase" | "base64" | "urlencode" | "hash" | "lorem" | "regex" | "colorconv" | "unitconv" | "jwt" | "timestamp" | "uuid" | "password" | "wordcount" | "diff" | "baseconv";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
 type Conversation = { id: number; title: string };
 
@@ -84,6 +85,7 @@ const PANELS: { id: Panel; label: string }[] = [
   { id: "password", label: "Password" },
   { id: "wordcount", label: "Word Count" },
   { id: "diff", label: "Diff" },
+  { id: "baseconv", label: "Base Converter" },
 ];
 
 const MODELS = ["gpt-4o", "claude-sonnet", "local-ollama"];
@@ -336,6 +338,7 @@ export function App() {
           {panel === "password" && <PasswordPanel />}
           {panel === "wordcount" && <WordCountPanel />}
           {panel === "diff" && <DiffPanel />}
+          {panel === "baseconv" && <BaseConverterPanel />}
         </section>
         {panel === "chat" && (
           <footer style={{ padding: 16, borderTop: "1px solid #ddd", display: "flex", flexDirection: "column", gap: 8 }}>
