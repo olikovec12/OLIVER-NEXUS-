@@ -34,6 +34,8 @@ export type {
   InstallOptions,
   UninstallOptions,
 } from "./installation.ts";
+export { CLOUD_MANIFEST, createCloudConnector, encodeCloudPath, parseWebDavMultiStatus } from "./cloud/index.ts";
+export type { CloudConnectorOptions, CloudFetch, CloudHttpResponse } from "./cloud/index.ts";
 export type {
   Connector,
   ConnectorContext,
