@@ -19,6 +19,9 @@ Automated tests that cover the whole repository.
 | `file-safety.test.ts` | File management safety: invalid paths, path traversal, symlink escapes, approved root validation and permission failures. |
 | `projects.test.ts` | Project management: creation, ids, directories, metadata, open/close, rename, metadata updates, archive/restore, missing directories, tracked files, registry operations, store persistence and NEXUS CORE module integration. |
 | `projects-registry.test.ts` | Project registry: register/unregister, list, find, name search with filters, missing directory detection and store persistence hooks. |
+| `database.test.ts` | SQLite database: connection lifecycle, initialization, schema creation, configuration CRUD and search, operation history CRUD and search, error mapping and transactions with nested savepoints. |
+| `database-migrations.test.ts` | SQLite database: migration apply and version tracking, new migrations on existing databases, rollback, failed migration safety, integrity checks, backup and restore. |
+| `database-projects.test.ts` | SQLite database: project repository CRUD and search, project persistence through the Project Manager and `SqliteProjectStore`, missing directories, configuration persistence, operation history and NEXUS CORE module integration. |
 
 Run from the repository root:
 

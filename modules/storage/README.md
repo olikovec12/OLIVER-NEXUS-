@@ -1,6 +1,6 @@
 # modules/storage/
 
-**Status: partly implemented. File management (Task 4) and project management (Task 5) are complete.**
+**Status: implemented. File management (Task 4), project management (Task 5) and SQLite database (Task 6) are complete.**
 
 Local storage, project and file management.
 
@@ -8,11 +8,11 @@ Local storage, project and file management.
 | --- | --- |
 | `files/` | **Implemented.** Safe file and directory operations inside an approved root directory. See [`files/README.md`](files/README.md). |
 | `projects/` | **Implemented.** Projects, registry, metadata, tracked files and project states. See [`projects/README.md`](projects/README.md). |
-| SQLite database | Planned (Task 6). `ProjectStore` is the persistence boundary for it. |
+| `database/` | **Implemented.** SQLite engine, schema, migrations, CRUD, transactions, backup and restore, and SQLite project persistence. See [`database/README.md`](database/README.md). |
 
-Planned responsibilities:
+Responsibilities:
 
-- Access to the local SQLite database whose schema lives in `database/`.
+- Access to the local SQLite database whose schema is documented in `database/`.
 - Managing projects and their files on disk.
 - Preparing the ground for the later Cloud Center (synchronization with remote storage).
 
