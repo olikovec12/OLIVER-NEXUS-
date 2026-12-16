@@ -1,1 +1,289 @@
-FULL_APP_TSX_PLACEHOLDER
+import { useEffect, useRef, useState } from "react";
+import { getNexus } from "./nexus";
+import { WorkflowStudio } from "./WorkflowStudio";
+import { ApplicationManager } from "./ApplicationManager";
+import { ProjectManager } from "./ProjectManager";
+import { Settings } from "./Settings";
+import { SystemTests } from "./SystemTests";
+import { DeveloperCenter } from "./DeveloperCenter";
+
+type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer";
+type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
+type Conversation = { id: number; title: string };
+
+const PANELS: { id: Panel; label: string }[] = [
+  { id: "chat", label: "AI Chat" },
+  { id: "workflow", label: "Workflow Studio" },
+  { id: "projects", label: "Projects" },
+  { id: "settings", label: "Settings" },
+  { id: "tests", label: "System Tests" },
+  { id: "developer", label: "Developer Center" },
+];
+
+const MODELS = ["gpt-4o", "claude-sonnet", "local-ollama"];
+
+export function App() {
+  const [panel, setPanel] = useState<Panel>("chat");
+  const [models, setModels] = useState<string[]>(MODELS);
+  const [model, setModel] = useState(MODELS[0]);
+  const [connected, setConnected] = useState<boolean>(getNexus() !== null);
+  const [coreState, setCoreState] = useState<string>("unknown");
+
+  useEffect(() => {
+    const bridge = getNexus();
+    if (bridge === null) return;
+    bridge.ai
+      .models()
+      .then((list) => {
+        if (list.length > 0) {
+          setModels(list);
+          setModel(list[0]);
+        }
+      })
+      .catch(() => {
+        // keep defaults
+      });
+  }, []);
+  useEffect(() => {
+    const bridge = getNexus();
+    if (bridge === null) {
+      setConnected(false);
+      setCoreState("browser");
+      return;
+    }
+    setConnected(true);
+    bridge.coreStatus()
+      .then((status) => setCoreState(status.state))
+      .catch(() => setCoreState("unknown"));
+  }, []);
+  const [conversations] = useState<Conversation[]>([
+    { id: 1, title: "New chat" },
+  ]);
+  const [activeConversation, setActiveConversation] = useState(1);
+  const [messages, setMessages] = useState<Message[]>([
+    { id: 1, role: "assistant", text: "Hello. Describe what you want to build or attach a file." },
+  ]);
+  const [input, setInput] = useState("");
+  const [attachment, setAttachment] = useState<string | null>(null);
+  const [attachmentName, setAttachmentName] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  function onFileSelected(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (file === undefined) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setAttachment(typeof reader.result === "string" ? reader.result : null);
+      setAttachmentName(file.name);
+    };
+    reader.readAsText(file);
+    event.target.value = "";
+  }
+
+  function send() {
+    const text = input.trim();
+    if (text.length === 0 && attachment === null) return;
+    if (sending) return;
+    const nextId = messages.length + 1;
+    const userMessage: Message = {
+      id: nextId,
+      role: "user",
+      text: text.length > 0 ? text : "(attached file)",
+      attachment: attachmentName ?? undefined,
+    };
+    setMessages((current) => [...current, userMessage]);
+    setInput("");
+    const savedAttachment = attachment;
+    setAttachment(null);
+    setAttachmentName(null);
+    setSending(true);
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const bridge = getNexus();
+    (async () => {
+      try {
+        let reply: string;
+        if (bridge !== null) {
+          const response = await bridge.ai.chat({
+            messages: [...messages, userMessage].map((m) => ({ role: m.role, text: m.text })),
+            model,
+            attachment: savedAttachment ?? undefined,
+          });
+          if (controller.signal.aborted) return;
+          reply = response.text;
+        } else {
+          await new Promise((resolve) => window.setTimeout(resolve, 600));
+          if (controller.signal.aborted) return;
+          reply = `Model ${model} received: ${text}${savedAttachment !== null ? " (with attachment)" : ""}`;
+        }
+        setMessages((current) => [
+          ...current,
+          { id: current.length + 1, role: "assistant", text: reply },
+        ]);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        setMessages((current) => [
+          ...current,
+          { id: current.length + 1, role: "assistant", text: `Error: ${String(error)}` },
+        ]);
+      } finally {
+        if (!controller.signal.aborted) {
+          setSending(false);
+          abortRef.current = null;
+        }
+      }
+    })();
+    controller.signal.addEventListener("abort", () => {
+      setMessages((current) => [...current, { id: current.length + 1, role: "assistant", text: "Stopped." }]);
+      setSending(false);
+      abortRef.current = null;
+    });
+  }
+
+  function stop() {
+    abortRef.current?.abort();
+  }
+
+  return (
+    <div style={{ display: "flex", height: "100vh", fontFamily: "system-ui, sans-serif" }}>
+      <aside style={{ width: 240, borderRight: "1px solid #ddd", padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+        <h2 style={{ marginTop: 0 }}>OLIVER NEXUS</h2>
+        <button style={{ padding: "8px 10px", borderRadius: 6, border: "1px solid #ddd", background: "#fff", cursor: "pointer" }}>
+          + New chat
+        </button>
+        <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 8 }}>
+          {conversations.map((conversation) => (
+            <button
+              key={conversation.id}
+              onClick={() => setActiveConversation(conversation.id)}
+              style={{
+                textAlign: "left",
+                padding: "6px 8px",
+                border: "none",
+                borderRadius: 6,
+                background: activeConversation === conversation.id ? "#eee" : "transparent",
+                cursor: "pointer",
+              }}
+            >
+              {conversation.title}
+            </button>
+          ))}
+        </div>
+        <nav style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: "auto" }}>
+          {PANELS.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => setPanel(item.id)}
+              style={{
+                textAlign: "left",
+                padding: "8px 10px",
+                border: "none",
+                borderRadius: 6,
+                background: panel === item.id ? "#111" : "transparent",
+                color: panel === item.id ? "#fff" : "#111",
+                cursor: "pointer",
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+      </aside>
+      <main style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+        <header style={{ padding: 16, borderBottom: "1px solid #ddd", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <strong>{PANELS.find((item) => item.id === panel)?.label}</strong>
+          <span style={{ fontSize: 12, padding: "4px 8px", borderRadius: 999, background: connected ? "#e6f4ea" : "#f2f2f2", color: connected ? "#137333" : "#555" }}>
+            {connected ? `Core: ${coreState}` : "Browser mode"}
+          </span>
+          {panel === "chat" && (
+            <select value={model} onChange={(event) => setModel(event.target.value)} style={{ padding: 6, borderRadius: 6 }}>
+              {models.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+          )}
+        </header>
+        <section style={{ flex: 1, padding: 16, overflow: "auto" }}>
+          {panel === "chat" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {messages.map((message) => (
+                <div key={message.id} style={{ alignSelf: message.role === "user" ? "flex-end" : "flex-start", maxWidth: "70%" }}>
+                  <div
+                    style={{
+                      padding: "10px 12px",
+                      borderRadius: 10,
+                      background: message.role === "user" ? "#111" : "#f2f2f2",
+                      color: message.role === "user" ? "#fff" : "#111",
+                    }}
+                  >
+                    {message.text}
+                    {message.attachment && (
+                      <div style={{ marginTop: 6, fontSize: 12, opacity: 0.8 }}>Attachment: {message.attachment}</div>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {sending && (
+                <div style={{ alignSelf: "flex-start", color: "#555", fontStyle: "italic" }}>Generating response...</div>
+              )}
+            </div>
+          )}
+          {panel === "workflow" && <WorkflowStudio />}
+          {panel === "projects" && <ProjectManager />}
+          {panel === "settings" && <Settings />}
+          {panel === "tests" && <SystemTests />}
+          {panel === "developer" && <DeveloperCenter />}
+        </section>
+        {panel === "chat" && (
+          <footer style={{ padding: 16, borderTop: "1px solid #ddd", display: "flex", flexDirection: "column", gap: 8 }}>
+            {attachmentName && (
+              <div style={{ fontSize: 12, color: "#555" }}>
+                Attached: {attachmentName}{" "}
+                <button
+                  onClick={() => {
+                    setAttachment(null);
+                    setAttachmentName(null);
+                  }}
+                  style={{ border: "none", background: "transparent", color: "#c00", cursor: "pointer" }}
+                >
+                  remove
+                </button>
+              </div>
+            )}
+            <div style={{ display: "flex", gap: 8 }}>
+              <input ref={fileInputRef} type="file" style={{ display: "none" }} onChange={onFileSelected} />
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                style={{ padding: "10px 12px", borderRadius: 8, border: "1px solid #ddd", background: "#fff", cursor: "pointer" }}
+              >
+                Attach
+              </button>
+              <input
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") send();
+                }}
+                placeholder="Describe what you want to build..."
+                style={{ flex: 1, padding: 10, borderRadius: 8, border: "1px solid #ddd" }}
+              />
+              {sending ? (
+                <button onClick={stop} style={{ padding: "10px 16px", borderRadius: 8, border: "none", background: "#c00", color: "#fff" }}>
+                  Stop
+                </button>
+              ) : (
+                <button onClick={send} style={{ padding: "10px 16px", borderRadius: 8, border: "none", background: "#111", color: "#fff" }}>
+                  Send
+                </button>
+              )}
+            </div>
+          </footer>
+        )}
+      </main>
+    </div>
+  );
+}
