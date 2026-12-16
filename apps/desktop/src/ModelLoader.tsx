@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
 
 type Vec3 = { x: number; y: number; z: number };
-type Stats = { vertices: number; faces: number; min: Vec3; max: Vec3 } | null;
+type Stats = { vertices: number; faces: number; min: Vec3; max: Vec3 };
 
 export function ModelLoader() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [stats, setStats] = useState<Stats>(null);
+  const [stats, setStats] = useState<Stats | null>(null);
   const [name, setName] = useState("");
   const [error, setError] = useState("");
 
