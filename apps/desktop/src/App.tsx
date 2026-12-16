@@ -14,8 +14,9 @@ import { ExportPanel } from "./ExportPanel";
 import { ModelLoader } from "./ModelLoader";
 import { GameRuntime } from "./GameRuntime";
 import { PublishPanel } from "./PublishPanel";
+import { SceneEditor } from "./SceneEditor";
 
-type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish";
+type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
 type Conversation = { id: number; title: string };
 
@@ -34,6 +35,7 @@ const PANELS: { id: Panel; label: string }[] = [
   { id: "modelloader", label: "3D Model Loader" },
   { id: "gameruntime", label: "Game Runtime" },
   { id: "publish", label: "Publish" },
+  { id: "sceneeditor", label: "Scene Editor" },
 ];
 
 const MODELS = ["gpt-4o", "claude-sonnet", "local-ollama"];
@@ -261,6 +263,7 @@ export function App() {
           {panel === "modelloader" && <ModelLoader />}
           {panel === "gameruntime" && <GameRuntime />}
           {panel === "publish" && <PublishPanel />}
+          {panel === "sceneeditor" && <SceneEditor />}
         </section>
         {panel === "chat" && (
           <footer style={{ padding: 16, borderTop: "1px solid #ddd", display: "flex", flexDirection: "column", gap: 8 }}>
