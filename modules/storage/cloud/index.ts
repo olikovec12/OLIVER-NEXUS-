@@ -7,3 +7,12 @@ export type {
   CloudConnectionsOptions,
   CloudCredentials,
 } from "./connections.ts";
+export { CloudFileManagerImpl, createCloudFileManager } from "./files.ts";
+export type {
+  CloudDownloadResult,
+  CloudFileManagerOptions,
+  CloudFileTransport,
+  CloudFolderResult,
+  CloudRemoteEntry,
+  CloudUploadResult,
+} from "./files.ts";

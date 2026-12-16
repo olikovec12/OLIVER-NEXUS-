@@ -54,3 +54,8 @@ real network check belongs to the cloud connector (Task 16).
 - `CLOUD_DUPLICATE` — connection id already exists.
 - `CLOUD_NOT_FOUND` — unknown connection id.
 - `CLOUD_AUTH_FAILED` — no credentials found in env.
+
+## Cloud file management (Task 31)
+
+`createCloudFileManager({ transport, connectionId, rootPath? })` runs file
+operations inside one cloud folder. See [`FILES.md`](FILES.md).
