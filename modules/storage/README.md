@@ -1,14 +1,14 @@
 # modules/storage/
 
-**Status: partly implemented. File management is complete (Task 4).**
+**Status: partly implemented. File management (Task 4) and project management (Task 5) are complete.**
 
 Local storage, project and file management.
 
 | Part | Status |
 | --- | --- |
 | `files/` | **Implemented.** Safe file and directory operations inside an approved root directory. See [`files/README.md`](files/README.md). |
-| Project management | Planned (Task 5). |
-| SQLite database | Planned (Task 6). |
+| `projects/` | **Implemented.** Projects, registry, metadata, tracked files and project states. See [`projects/README.md`](projects/README.md). |
+| SQLite database | Planned (Task 6). `ProjectStore` is the persistence boundary for it. |
 
 Planned responsibilities:
 

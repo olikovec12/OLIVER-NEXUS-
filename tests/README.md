@@ -17,6 +17,8 @@ Automated tests that cover the whole repository.
 | `channels.test.ts` | Channel Manager and manager integration: channel creation and deletion, subscribe/unsubscribe, multiple subscribers and handlers, broadcasting, handler failure isolation, owner checks, channel permissions and channel validation. |
 | `file-operations.test.ts` | File management: create, read, update, delete, copy, move, rename, directory create/list/search/rename/delete, file information, overwrite protection, destructive confirmation, invalid options and NEXUS CORE module integration. |
 | `file-safety.test.ts` | File management safety: invalid paths, path traversal, symlink escapes, approved root validation and permission failures. |
+| `projects.test.ts` | Project management: creation, ids, directories, metadata, open/close, rename, metadata updates, archive/restore, missing directories, tracked files, registry operations, store persistence and NEXUS CORE module integration. |
+| `projects-registry.test.ts` | Project registry: register/unregister, list, find, name search with filters, missing directory detection and store persistence hooks. |
 
 Run from the repository root:
 

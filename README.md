@@ -2,7 +2,7 @@
 
 OLIVER NEXUS is a universal desktop automation platform for macOS and Windows. It connects desktop applications, AI models and automated workflows into one system that the user controls from a single desktop interface.
 
-> **Status: Task 4 (File Management).** The project structure from Task 1, NEXUS CORE in `core/engine/`, the Module Communication System in `core/communication/` and the File Management System in `modules/storage/files/` are implemented and tested. There is no GUI, AI integration, connector or Workflow Engine yet.
+> **Status: Task 5 (Project Management).** The project structure from Task 1, NEXUS CORE in `core/engine/`, the Module Communication System in `core/communication/`, the File Management System in `modules/storage/files/` and the Project Management System in `modules/storage/projects/` are implemented and tested. There is no GUI, AI integration, connector or Workflow Engine yet.
 
 ## NEXUS CORE at a glance
 
@@ -69,6 +69,18 @@ See [`core/communication/README.md`](core/communication/README.md) and [`core/co
 
 See [`modules/storage/files/README.md`](modules/storage/files/README.md) for the full API.
 
+## Project Management System at a glance
+
+`modules/storage/projects/` manages projects and their files:
+
+- **Project creation**: unique project id, name, type, directory, creation date and metadata.
+- **Project operations**: open, close, rename, update metadata, archive and restore.
+- **Project registry**: register, unregister, list, find by id, search by name and detect missing project directories.
+- **Project structure**: metadata, tracked files, status and last modified date.
+- **Integration**: uses the File Management System, the NEXUS CORE logger and `NexusError` codes, and a `ProjectStore` boundary for SQLite persistence.
+
+See [`modules/storage/projects/README.md`](modules/storage/projects/README.md) for the full API.
+
 ## Architecture
 
 OLIVER NEXUS is built around a small central layer, NEXUS CORE, and independent modules that plug into it.
@@ -123,7 +135,7 @@ Main parts of the planned system:
 | `modules/connectors/` | Application connectors. |
 | `modules/ai/` | AI Engine and AI provider integrations. |
 | `modules/workflow/` | Workflow Engine. |
-| `modules/storage/` | Local storage, project and file management. File management in `modules/storage/files/` is **implemented**. |
+| `modules/storage/` | Local storage, project and file management. File management (`files/`) and project management (`projects/`) are **implemented**. |
 | `database/` | Database schema, migrations and seed data. |
 | `shared/` | Types and utilities used across the platform. |
 | `tests/` | Cross-cutting automated tests. |
