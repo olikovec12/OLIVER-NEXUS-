@@ -44,8 +44,9 @@ import { JsonFormatPanel } from "./JsonFormatPanel";
 import { CronPanel } from "./CronPanel";
 import { SlugPanel } from "./SlugPanel";
 import { CsvJsonPanel } from "./CsvJsonPanel";
+import { ColorPickerPanel } from "./ColorPickerPanel";
 
-type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer" | "markdown" | "json" | "colors" | "about" | "datetime" | "random" | "textcase" | "base64" | "urlencode" | "hash" | "lorem" | "regex" | "colorconv" | "unitconv" | "jwt" | "timestamp" | "uuid" | "password" | "wordcount" | "diff" | "baseconv" | "jsonfmt" | "cron" | "slug" | "csvjson";
+type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer" | "markdown" | "json" | "colors" | "about" | "datetime" | "random" | "textcase" | "base64" | "urlencode" | "hash" | "lorem" | "regex" | "colorconv" | "unitconv" | "jwt" | "timestamp" | "uuid" | "password" | "wordcount" | "diff" | "baseconv" | "jsonfmt" | "cron" | "slug" | "csvjson" | "colorpicker";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
 type Conversation = { id: number; title: string };
 
@@ -94,6 +95,7 @@ const PANELS: { id: Panel; label: string }[] = [
   { id: "cron", label: "Cron" },
   { id: "slug", label: "Slug" },
   { id: "csvjson", label: "CSV to JSON" },
+  { id: "colorpicker", label: "Color Picker" },
 ];
 
 const MODELS = ["gpt-4o", "claude-sonnet", "local-ollama"];
@@ -351,6 +353,7 @@ export function App() {
           {panel === "cron" && <CronPanel />}
           {panel === "slug" && <SlugPanel />}
           {panel === "csvjson" && <CsvJsonPanel />}
+          {panel === "colorpicker" && <ColorPickerPanel />}
         </section>
         {panel === "chat" && (
           <footer style={{ padding: 16, borderTop: "1px solid #ddd", display: "flex", flexDirection: "column", gap: 8 }}>
