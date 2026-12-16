@@ -23,8 +23,9 @@ import { MarkdownPanel } from "./MarkdownPanel";
 import { JsonViewerPanel } from "./JsonViewerPanel";
 import { ColorPalettePanel } from "./ColorPalettePanel";
 import { AboutPanel } from "./AboutPanel";
+import { DateTimePanel } from "./DateTimePanel";
 
-type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer" | "markdown" | "json" | "colors" | "about";
+type Panel = "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer" | "markdown" | "json" | "colors" | "about" | "datetime";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
 type Conversation = { id: number; title: string };
 
@@ -52,6 +53,7 @@ const PANELS: { id: Panel; label: string }[] = [
   { id: "json", label: "JSON Viewer" },
   { id: "colors", label: "Color Palette" },
   { id: "about", label: "About" },
+  { id: "datetime", label: "Date & Time" },
 ];
 
 const MODELS = ["gpt-4o", "claude-sonnet", "local-ollama"];
@@ -288,6 +290,7 @@ export function App() {
           {panel === "json" && <JsonViewerPanel />}
           {panel === "colors" && <ColorPalettePanel />}
           {panel === "about" && <AboutPanel />}
+          {panel === "datetime" && <DateTimePanel />}
         </section>
         {panel === "chat" && (
           <footer style={{ padding: 16, borderTop: "1px solid #ddd", display: "flex", flexDirection: "column", gap: 8 }}>
