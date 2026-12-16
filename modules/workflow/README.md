@@ -1,9 +1,14 @@
 # modules/workflow/
 
-**Status: reserved, intentionally empty.**
+The Workflow Engine.
 
-The Workflow Engine. Planned responsibilities:
+- `generator.ts` — workflow generation from a task plan (Task 23), see
+  `GENERATOR.md`. `generateWorkflow(plan, options?)` turns the steps of a
+  `TaskPlan` into task blocks in dependency order and adds one edge per
+  dependency.
 
-- A definition format for automations made of steps.
-- Execution, scheduling, retries and error handling.
-- Calling connectors through `core/communication/`.
+Planned in later tasks:
+
+- Visual blocks and the block registry (Task 24).
+- Block connections and validation (Task 25).
+- Execution, error recovery, history and autosave.
