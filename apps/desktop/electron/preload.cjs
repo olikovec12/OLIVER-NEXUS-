@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld("nexus", {
   ai: {
     models: () => invoke("ai:models"),
     chat: (input) => invoke("ai:chat", input),
+    cancel: (requestId) => invoke("ai:cancel", requestId),
     providers: () => invoke("ai:providers"),
     connect: (input) => invoke("ai:connect", input),
     disconnect: (id) => invoke("ai:disconnect", id),
