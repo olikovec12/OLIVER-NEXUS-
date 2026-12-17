@@ -34,6 +34,16 @@ export type {
   SelectModelRequest,
 } from "./model-selection.ts";
 export { TaskPlannerImpl, createTaskPlanner, orderTasks, parseTaskPlan } from "./task-planning.ts";
+export { AIAgentManagerImpl, createAIAgentManager } from "./agents.ts";
+export type {
+  AIAgent,
+  AIAgentManagerOptions,
+  AgentContext,
+  AgentProgressEvent,
+  AgentRunOptions,
+  AgentRunResult,
+  AgentStepResult,
+} from "./agents.ts";
 export type {
   PlannedTask,
   TaskPlan,

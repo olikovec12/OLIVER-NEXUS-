@@ -2,7 +2,7 @@
 
 OLIVER NEXUS is a universal desktop automation platform for macOS and Windows. It connects desktop applications, AI models and automated workflows into one system that the user controls from a single desktop interface.
 
-> **Status: Task 7 (Security System).** The project structure from Task 1, NEXUS CORE in `core/engine/`, the Module Communication System in `core/communication/`, the Security System in `core/security/`, the File Management System in `modules/storage/files/`, the Project Management System in `modules/storage/projects/` and the SQLite Database System in `modules/storage/database/` are implemented and tested. There is no GUI, AI integration, connector or Workflow Engine yet.
+> **Status: Task 90 (JSON to CSV panel).** NEXUS CORE, Module Communication, Security, File/Project/SQLite storage, connectors, AI engine, Workflow Engine, cloud storage and the Electron + React desktop interface (Tasks 34-90) are implemented and tested. The desktop UI talks to NEXUS CORE through the typed `window.nexus` bridge and the Electron IPC layer.
 
 ## NEXUS CORE at a glance
 
@@ -179,7 +179,7 @@ Each directory has its own `README.md` describing its role and current status. D
 
 Database engine: SQLite through the built-in `node:sqlite` module.
 
-Not decided yet, and deferred to the stage that needs them: desktop UI framework, AI providers and the cloud backend.
+Decided: desktop UI framework is Electron + React. Still deferred: AI providers and the cloud backend.
 
 ## Getting started
 

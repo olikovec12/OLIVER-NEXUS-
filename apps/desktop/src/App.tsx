@@ -5,17 +5,101 @@ import { ApplicationManager } from "./ApplicationManager";
 import { ProjectManager } from "./ProjectManager";
 import { Settings } from "./Settings";
 import { SystemTests } from "./SystemTests";
+import { DeveloperCenter } from "./DeveloperCenter";
+import { Providers } from "./Providers";
+import { AgentCenter } from "./AgentCenter";
+import { Viewer3D } from "./Viewer3D";
+import { GameProjects } from "./GameProjects";
+import { CreationPipeline } from "./CreationPipeline";
+import { ExportPanel } from "./ExportPanel";
+import { ModelLoader } from "./ModelLoader";
+import { GameRuntime } from "./GameRuntime";
+import { PublishPanel } from "./PublishPanel";
+import { SceneEditor } from "./SceneEditor";
+import { NotesPanel } from "./NotesPanel";
+import { ShortcutsPanel } from "./ShortcutsPanel";
+import { CalculatorPanel } from "./CalculatorPanel";
+import { TimerPanel } from "./TimerPanel";
+import { MarkdownPanel } from "./MarkdownPanel";
+import { JsonViewerPanel } from "./JsonViewerPanel";
+import { ColorPalettePanel } from "./ColorPalettePanel";
+import { AboutPanel } from "./AboutPanel";
+import { DateTimePanel } from "./DateTimePanel";
+import { RandomPanel } from "./RandomPanel";
+import { TextCasePanel } from "./TextCasePanel";
+import { Base64Panel } from "./Base64Panel";
+import { UrlEncodePanel } from "./UrlEncodePanel";
+import { HashPanel } from "./HashPanel";
+import { LoremPanel } from "./LoremPanel";
+import { RegexPanel } from "./RegexPanel";
+import { ColorConverterPanel } from "./ColorConverterPanel";
+import { UnitConverterPanel } from "./UnitConverterPanel";
+import { JwtPanel } from "./JwtPanel";
+import { TimestampPanel } from "./TimestampPanel";
+import { UuidPanel } from "./UuidPanel";
+import { PasswordPanel } from "./PasswordPanel";
+import { WordCountPanel } from "./WordCountPanel";
+import { DiffPanel } from "./DiffPanel";
+import { BaseConverterPanel } from "./BaseConverterPanel";
+import { JsonFormatPanel } from "./JsonFormatPanel";
+import { CronPanel } from "./CronPanel";
+import { SlugPanel } from "./SlugPanel";
+import { CsvJsonPanel } from "./CsvJsonPanel";
+import { ColorPickerPanel } from "./ColorPickerPanel";
+import { JsonCsvPanel } from "./JsonCsvPanel";
 
-type Panel = "chat" | "workflow" | "projects" | "settings" | "tests";
+type Panel = "agents" | "chat" | "workflow" | "projects" | "settings" | "tests" | "developer" | "providers" | "viewer3d" | "games" | "pipeline" | "export" | "modelloader" | "gameruntime" | "publish" | "sceneeditor" | "notes" | "shortcuts" | "calculator" | "timer" | "markdown" | "json" | "colors" | "about" | "datetime" | "random" | "textcase" | "base64" | "urlencode" | "hash" | "lorem" | "regex" | "colorconv" | "unitconv" | "jwt" | "timestamp" | "uuid" | "password" | "wordcount" | "diff" | "baseconv" | "jsonfmt" | "cron" | "slug" | "csvjson" | "colorpicker" | "jsoncsv";
 type Message = { id: number; role: "user" | "assistant"; text: string; attachment?: string };
 type Conversation = { id: number; title: string };
 
 const PANELS: { id: Panel; label: string }[] = [
+  { id: "agents", label: "AI Agent Center" },
   { id: "chat", label: "AI Chat" },
   { id: "workflow", label: "Workflow Studio" },
   { id: "projects", label: "Projects" },
   { id: "settings", label: "Settings" },
   { id: "tests", label: "System Tests" },
+  { id: "developer", label: "Developer Center" },
+  { id: "providers", label: "AI Providers" },
+  { id: "viewer3d", label: "3D Viewer" },
+  { id: "games", label: "Game Projects" },
+  { id: "pipeline", label: "Creation Pipeline" },
+  { id: "export", label: "Export Data" },
+  { id: "modelloader", label: "3D Model Loader" },
+  { id: "gameruntime", label: "Game Runtime" },
+  { id: "publish", label: "Publish" },
+  { id: "sceneeditor", label: "Scene Editor" },
+  { id: "notes", label: "Notes" },
+  { id: "shortcuts", label: "Shortcuts" },
+  { id: "calculator", label: "Calculator" },
+  { id: "timer", label: "Timer" },
+  { id: "markdown", label: "Markdown" },
+  { id: "json", label: "JSON Viewer" },
+  { id: "colors", label: "Color Palette" },
+  { id: "about", label: "About" },
+  { id: "datetime", label: "Date & Time" },
+  { id: "random", label: "Random" },
+  { id: "textcase", label: "Text Case" },
+  { id: "base64", label: "Base64" },
+  { id: "urlencode", label: "URL Encode" },
+  { id: "hash", label: "Hash" },
+  { id: "lorem", label: "Lorem" },
+  { id: "regex", label: "Regex" },
+  { id: "colorconv", label: "Color Converter" },
+  { id: "unitconv", label: "Unit Converter" },
+  { id: "jwt", label: "JWT Decoder" },
+  { id: "timestamp", label: "Timestamp" },
+  { id: "uuid", label: "UUID" },
+  { id: "password", label: "Password" },
+  { id: "wordcount", label: "Word Count" },
+  { id: "diff", label: "Diff" },
+  { id: "baseconv", label: "Base Converter" },
+  { id: "jsonfmt", label: "JSON Format" },
+  { id: "cron", label: "Cron" },
+  { id: "slug", label: "Slug" },
+  { id: "csvjson", label: "CSV to JSON" },
+  { id: "colorpicker", label: "Color Picker" },
+  { id: "jsoncsv", label: "JSON to CSV" },
 ];
 
 const MODELS = ["gpt-4o", "claude-sonnet", "local-ollama"];
@@ -24,6 +108,8 @@ export function App() {
   const [panel, setPanel] = useState<Panel>("chat");
   const [models, setModels] = useState<string[]>(MODELS);
   const [model, setModel] = useState(MODELS[0]);
+  const [connected, setConnected] = useState<boolean>(getNexus() !== null);
+  const [coreState, setCoreState] = useState<string>("unknown");
 
   useEffect(() => {
     const bridge = getNexus();
@@ -39,6 +125,18 @@ export function App() {
       .catch(() => {
         // keep defaults
       });
+  }, []);
+  useEffect(() => {
+    const bridge = getNexus();
+    if (bridge === null) {
+      setConnected(false);
+      setCoreState("browser");
+      return;
+    }
+    setConnected(true);
+    bridge.coreStatus()
+      .then((status) => setCoreState(status.state))
+      .catch(() => setCoreState("unknown"));
   }, []);
   const [conversations] = useState<Conversation[]>([
     { id: 1, title: "New chat" },
@@ -178,6 +276,9 @@ export function App() {
       <main style={{ flex: 1, display: "flex", flexDirection: "column" }}>
         <header style={{ padding: 16, borderBottom: "1px solid #ddd", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <strong>{PANELS.find((item) => item.id === panel)?.label}</strong>
+          <span style={{ fontSize: 12, padding: "4px 8px", borderRadius: 999, background: connected ? "#e6f4ea" : "#f2f2f2", color: connected ? "#137333" : "#555" }}>
+            {connected ? `Core: ${coreState}` : "Browser mode"}
+          </span>
           {panel === "chat" && (
             <select value={model} onChange={(event) => setModel(event.target.value)} style={{ padding: 6, borderRadius: 6 }}>
               {models.map((item) => (
@@ -189,6 +290,7 @@ export function App() {
           )}
         </header>
         <section style={{ flex: 1, padding: 16, overflow: "auto" }}>
+          {panel === "agents" && <AgentCenter />}
           {panel === "chat" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {messages.map((message) => (
@@ -217,6 +319,48 @@ export function App() {
           {panel === "projects" && <ProjectManager />}
           {panel === "settings" && <Settings />}
           {panel === "tests" && <SystemTests />}
+          {panel === "developer" && <DeveloperCenter />}
+          {panel === "providers" && <Providers />}
+          {panel === "viewer3d" && <Viewer3D />}
+          {panel === "games" && <GameProjects />}
+          {panel === "pipeline" && <CreationPipeline />}
+          {panel === "export" && <ExportPanel />}
+          {panel === "modelloader" && <ModelLoader />}
+          {panel === "gameruntime" && <GameRuntime />}
+          {panel === "publish" && <PublishPanel />}
+          {panel === "publish" && <PublishPanel />}
+          {panel === "sceneeditor" && <SceneEditor />}
+          {panel === "notes" && <NotesPanel />}
+          {panel === "shortcuts" && <ShortcutsPanel />}
+          {panel === "calculator" && <CalculatorPanel />}
+          {panel === "timer" && <TimerPanel />}
+          {panel === "markdown" && <MarkdownPanel />}
+          {panel === "json" && <JsonViewerPanel />}
+          {panel === "colors" && <ColorPalettePanel />}
+          {panel === "about" && <AboutPanel />}
+          {panel === "datetime" && <DateTimePanel />}
+          {panel === "random" && <RandomPanel />}
+          {panel === "textcase" && <TextCasePanel />}
+          {panel === "base64" && <Base64Panel />}
+          {panel === "urlencode" && <UrlEncodePanel />}
+          {panel === "hash" && <HashPanel />}
+          {panel === "lorem" && <LoremPanel />}
+          {panel === "regex" && <RegexPanel />}
+          {panel === "colorconv" && <ColorConverterPanel />}
+          {panel === "unitconv" && <UnitConverterPanel />}
+          {panel === "jwt" && <JwtPanel />}
+          {panel === "timestamp" && <TimestampPanel />}
+          {panel === "uuid" && <UuidPanel />}
+          {panel === "password" && <PasswordPanel />}
+          {panel === "wordcount" && <WordCountPanel />}
+          {panel === "diff" && <DiffPanel />}
+          {panel === "baseconv" && <BaseConverterPanel />}
+          {panel === "jsonfmt" && <JsonFormatPanel />}
+          {panel === "cron" && <CronPanel />}
+          {panel === "slug" && <SlugPanel />}
+          {panel === "csvjson" && <CsvJsonPanel />}
+          {panel === "colorpicker" && <ColorPickerPanel />}
+          {panel === "jsoncsv" && <JsonCsvPanel />}
         </section>
         {panel === "chat" && (
           <footer style={{ padding: 16, borderTop: "1px solid #ddd", display: "flex", flexDirection: "column", gap: 8 }}>

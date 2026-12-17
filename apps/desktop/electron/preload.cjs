@@ -6,9 +6,24 @@ function invoke(channel, ...args) {
 
 contextBridge.exposeInMainWorld("nexus", {
   version: "0.1.0",
+  agents: {
+    run: (input) => invoke("agents:run", input),
+    stop: () => invoke("agents:stop"),
+    onProgress: (callback) => {
+      const handler = (_event, data) => {
+        if (typeof callback === "function") callback(data);
+      };
+      ipcRenderer.on("agents:progress", handler);
+      return () => ipcRenderer.removeListener("agents:progress", handler);
+    },
+  },
   ai: {
     models: () => invoke("ai:models"),
     chat: (input) => invoke("ai:chat", input),
+    cancel: (requestId) => invoke("ai:cancel", requestId),
+    providers: () => invoke("ai:providers"),
+    connect: (input) => invoke("ai:connect", input),
+    disconnect: (id) => invoke("ai:disconnect", id),
   },
   coreStatus: () => invoke("core:status"),
   workflows: {
@@ -25,6 +40,9 @@ contextBridge.exposeInMainWorld("nexus", {
   },
   apps: {
     list: () => invoke("apps:list"),
+    install: (id) => invoke("apps:install", id),
+    start: (id) => invoke("apps:start", id),
+    stop: (id) => invoke("apps:stop", id),
   },
   settings: {
     get: () => invoke("settings:get"),
@@ -32,5 +50,13 @@ contextBridge.exposeInMainWorld("nexus", {
   },
   tests: {
     run: (name) => invoke("tests:run", name),
+  },
+  system: {
+    info: () => invoke("system:info"),
+  },
+  games: {
+    list: () => invoke("games:list"),
+    create: (input) => invoke("games:create", input),
+    remove: (id) => invoke("games:remove", id),
   },
 });
