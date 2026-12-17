@@ -23,7 +23,7 @@ describe("desktop: agent plan parser", () => {
   });
 
   it("strips markdown fences", () => {
-    const raw = "```json\n" + JSON.stringify({ goal: "g", steps: [{ id: "s1", title: "S1" }] }) + "\n```";
+    const raw = "```json\n" + JSON.stringify({ goal: "g", steps: [{ id: "s1", title: "S1", description: "" }] }) + "\n```";
     const plan = parseAgentPlan(raw, "fallback");
     assert.equal(plan.ordered.length, 1);
   });
