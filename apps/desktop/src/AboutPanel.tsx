@@ -1,10 +1,16 @@
+import { useState } from "react";
+
 export function AboutPanel() {
+  const [open, setOpen] = useState(false);
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <h3 style={{ marginTop: 0 }}>About OLIVER NEXUS</h3>
-      <p>Version: 0.1.0</p>
-      <p>Desktop UI built with Electron + React.</p>
-      <p>Connects to NEXUS CORE via Electron IPC bridge.</p>
+    <div>
+      <button onClick={() => setOpen((value) => !value)}>About</button>
+      {open ? (
+        <div>
+          <p>OLIVER NEXUS</p>
+          <p>Version: 2.0.0</p>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -5,7 +5,7 @@ function invoke(channel, ...args) {
 }
 
 contextBridge.exposeInMainWorld("nexus", {
-  version: "0.1.0",
+  version: "2.0.0",
   agents: {
     run: (input) => invoke("agents:run", input),
     stop: () => invoke("agents:stop"),
