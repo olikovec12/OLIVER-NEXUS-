@@ -1,9 +1,88 @@
 const { app, BrowserWindow, ipcMain } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
+const { parseAgentPlan } = require("./agent-plan.cjs");
 
 let mainWindow = null;
 let currentAgentRun = null;
+
+// NEXUS CORE lifecycle state for the desktop host process.
+let coreState = "stopped";
+let coreModules = [];
+let coreErrors = [];
+let coreInitPromise = null;
+
+const CORE_MODULE_DEFS = [
+  { id: "desktop.shell", required: true },
+  { id: "storage.projects", required: true },
+  { id: "storage.workflows", required: true },
+  { id: "storage.settings", required: true },
+  { id: "storage.apps", required: false },
+  { id: "storage.games", required: false },
+  { id: "storage.providers", required: false },
+];
+
+function setCoreState(next) {
+  coreState = next;
+}
+
+async function initializeCore() {
+  if (coreState === "running" || coreState === "initializing") {
+    if (coreInitPromise) return coreInitPromise;
+    return;
+  }
+  coreErrors = [];
+  coreModules = CORE_MODULE_DEFS.map((def) => ({ id: def.id, state: "registered", required: def.required }));
+  setCoreState("initializing");
+  coreInitPromise = (async () => {
+    for (const mod of coreModules) {
+      mod.state = "initializing";
+      try {
+        if (mod.id === "desktop.shell") {
+        } else if (mod.id === "storage.projects") {
+          readProjects();
+        } else if (mod.id === "storage.workflows") {
+          readWorkflows();
+        } else if (mod.id === "storage.settings") {
+          readSettings();
+        } else if (mod.id === "storage.apps") {
+          readApps();
+        } else if (mod.id === "storage.games") {
+          readGames();
+        } else if (mod.id === "storage.providers") {
+          readProviders();
+        }
+        mod.state = "ready";
+      } catch (error) {
+        mod.state = "failed";
+        coreErrors.push({ module: mod.id, message: String(error) });
+        if (mod.required) {
+          setCoreState("error");
+          throw error;
+        }
+      }
+    }
+    const hasOptionalFailure = coreModules.some((m) => m.state === "failed");
+    if (coreState !== "error") {
+      setCoreState(hasOptionalFailure ? "degraded" : "running");
+    }
+  })();
+  try {
+    await coreInitPromise;
+  } catch (error) {
+    coreInitPromise = null;
+  }
+  return coreState;
+}
+
+async function shutdownCore() {
+  setCoreState("shutting_down");
+  for (const mod of [...coreModules].reverse()) {
+    mod.state = "stopping";
+    mod.state = "stopped";
+  }
+  setCoreState("stopped");
+}
 
 function backupCorruptFile(filePath) {
   try {
@@ -11,7 +90,6 @@ function backupCorruptFile(filePath) {
       fs.copyFileSync(filePath, `${filePath}.corrupt-${Date.now()}`);
     }
   } catch (error) {
-    // Best effort only.
   }
 }
 
@@ -37,7 +115,6 @@ function writeProjects(projects) {
     fs.mkdirSync(path.dirname(PROJECTS_FILE), { recursive: true });
     fs.writeFileSync(PROJECTS_FILE, JSON.stringify(projects, null, 2), "utf8");
   } catch (error) {
-    // Best effort; renderer will show the error if needed.
   }
 }
 
@@ -149,8 +226,8 @@ if (providers === null) {
   writeProviders(providers);
 }
 
-// API keys are kept only in memory for safety. They are never written to disk.
 const providerKeys = new Map();
+let providersChanged = false;
 for (const provider of providers) {
   if (provider.connected) {
     const envKey =
@@ -159,9 +236,18 @@ for (const provider of providers) {
         : provider.id === "anthropic"
           ? process.env.ANTHROPIC_API_KEY
           : process.env.OLLAMA_API_KEY;
-    if (typeof envKey === "string" && envKey.trim().length > 0) providerKeys.set(provider.id, envKey.trim());
+    if (typeof envKey === "string" && envKey.trim().length > 0) {
+      providerKeys.set(provider.id, envKey.trim());
+    } else {
+      provider.connected = false;
+      provider.status = "disconnected";
+      providersChanged = true;
+    }
+  } else {
+    provider.status = provider.status || "disconnected";
   }
 }
+if (providersChanged) writeProviders(providers);
 
 const GAMES_FILE = path.join(app.getPath("userData"), "games.json");
 function readGames() {
@@ -215,7 +301,7 @@ function findProvider(id) {
 }
 
 function setProviderConnected(id, connected) {
-  providers = providers.map((item) => (item.id === id ? { ...item, connected } : item));
+  providers = providers.map((item) => (item.id === id ? { ...item, connected, status: connected ? "connected" : "disconnected" } : item));
   writeProviders(providers);
 }
 
@@ -388,54 +474,6 @@ function sendAgentProgress(event) {
   }
 }
 
-function parseAgentPlan(raw, fallbackGoal) {
-  let text = String(raw || "").trim();
-  if (text.startsWith("```")) {
-    const first = text.indexOf("\n");
-    if (first !== -1) {
-      text = text.slice(first + 1);
-      if (text.endsWith("```")) text = text.slice(0, -3);
-      text = text.trim();
-    }
-  }
-  let parsed;
-  try {
-    parsed = JSON.parse(text);
-  } catch (error) {
-    throw new Error(`Agent plan is not valid JSON: ${String(error)}`);
-  }
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Agent plan must be an object");
-  const goal = typeof parsed.goal === "string" && parsed.goal.trim().length > 0 ? parsed.goal.trim() : fallbackGoal;
-  if (!Array.isArray(parsed.steps) || parsed.steps.length === 0) throw new Error("Agent plan must contain steps");
-  const steps = parsed.steps.map((step, index) => {
-    if (!step || typeof step !== "object" || Array.isArray(step)) throw new Error(`Step ${index} must be an object`);
-    const id = typeof step.id === "string" && step.id.trim().length > 0 ? step.id.trim() : `step-${index + 1}`;
-    const title = typeof step.title === "string" && step.title.trim().length > 0 ? step.title.trim() : `Step ${index + 1}`;
-    const description = typeof step.description === "string" ? step.description : "";
-    const dependsOn = Array.isArray(step.dependsOn) ? step.dependsOn.filter((item) => typeof item === "string") : [];
-    return { id, title, description, dependsOn, connector: step.connector ?? null, operation: step.operation ?? null, destructive: step.destructive === true };
-  });
-  const byId = new Map(steps.map((step) => [step.id, step]));
-  for (const step of steps) {
-    for (const dep of step.dependsOn) {
-      if (!byId.has(dep)) throw new Error(`Step ${step.id} depends on unknown step ${dep}`);
-    }
-  }
-  const ordered = [];
-  const done = new Set();
-  let remaining = [...steps];
-  while (remaining.length > 0) {
-    const ready = remaining.filter((step) => step.dependsOn.every((dep) => done.has(dep)));
-    if (ready.length === 0) throw new Error("Agent plan contains a dependency cycle");
-    for (const step of ready) {
-      ordered.push(step);
-      done.add(step.id);
-    }
-    remaining = remaining.filter((step) => !done.has(step.id));
-  }
-  return { goal, steps, ordered, notes: Array.isArray(parsed.notes) ? parsed.notes.filter((item) => typeof item === "string") : [] };
-}
-
 async function executeAgentRun(runId, input, run) {
   const goal = String(input && input.goal ? input.goal : "").trim();
   if (goal.length === 0) throw new Error("Goal is required");
@@ -556,11 +594,13 @@ function createWindow() {
   });
 }
 
-app.whenReady().then(() => {
-  // Core status: report the desktop shell as the host process.
+app.whenReady().then(async () => {
+  await initializeCore();
   ipcMain.handle("core:status", async () => ({
-    state: "running",
-    modules: ["desktop.shell", "storage.projects"],
+    state: coreState,
+    modules: coreModules.map((m) => m.id),
+    moduleStates: coreModules.map((m) => ({ id: m.id, state: m.state, required: m.required })),
+    errors: coreErrors,
   }));
 
   ipcMain.handle("projects:list", async () => projects);
@@ -637,7 +677,29 @@ app.whenReady().then(() => {
     return connectedModels.length > 0 ? connectedModels : ["gpt-4o", "claude-3-5-sonnet-latest", "local-ollama"];
   });
 
-  ipcMain.handle("ai:chat", async (_event, input) => performAIChat(input));
+  const activeAIChatRequests = new Map();
+  ipcMain.handle("ai:chat", async (_event, input) => {
+    const requestId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const controller = new AbortController();
+    activeAIChatRequests.set(requestId, controller);
+    try {
+      const result = await performAIChat(Object.assign({}, input || {}, { signal: controller.signal }));
+      return Object.assign({ requestId }, result);
+    } finally {
+      activeAIChatRequests.delete(requestId);
+    }
+  });
+
+  ipcMain.handle("ai:cancel", async (_event, requestId) => {
+    const id = String(requestId || "");
+    const controller = activeAIChatRequests.get(id);
+    if (controller) {
+      controller.abort();
+      activeAIChatRequests.delete(id);
+      return { requestId: id, cancelled: true };
+    }
+    return { requestId: id, cancelled: false };
+  });
 
   ipcMain.handle("ai:providers", async () => providers);
 
@@ -646,22 +708,47 @@ app.whenReady().then(() => {
     const provider = findProvider(id);
     if (!provider) throw new Error(`Unknown AI provider: ${id}`);
     if (id === "ollama") {
-      await verifyProviderConnection(id, "");
+      try {
+        await verifyProviderConnection(id, "");
+      } catch (error) {
+        provider.status = "unavailable";
+        writeProviders(providers);
+        throw error;
+      }
       providerKeys.delete(id);
       setProviderConnected(id, true);
+      provider.status = "connected";
+      writeProviders(providers);
       return;
     }
     const apiKey = input && input.apiKey ? String(input.apiKey).trim() : getProviderKey(id);
-    if (apiKey.length === 0) throw new Error(`API key is required for ${id}`);
-    await verifyProviderConnection(id, apiKey);
+    if (apiKey.length === 0) {
+      provider.status = "disconnected";
+      writeProviders(providers);
+      throw new Error(`API key is required for ${id}`);
+    }
+    try {
+      await verifyProviderConnection(id, apiKey);
+    } catch (error) {
+      provider.status = "invalid_credentials";
+      writeProviders(providers);
+      throw error;
+    }
     providerKeys.set(id, apiKey);
     setProviderConnected(id, true);
+    provider.status = "connected";
+    writeProviders(providers);
   });
 
   ipcMain.handle("ai:disconnect", async (_event, id) => {
     const providerId = String(id);
     providerKeys.delete(providerId);
     setProviderConnected(providerId, false);
+    const provider = findProvider(providerId);
+    if (provider) {
+      provider.status = "disconnected";
+      writeProviders(providers);
+    }
   });
 
   ipcMain.handle("agents:run", async (_event, input) => {
@@ -738,6 +825,14 @@ app.whenReady().then(() => {
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
+});
+
+app.on("before-quit", async (event) => {
+  if (coreState !== "stopped" && coreState !== "shutting_down") {
+    event.preventDefault();
+    await shutdownCore();
+    app.quit();
+  }
 });
 
 app.on("window-all-closed", () => {
