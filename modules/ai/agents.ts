@@ -212,7 +212,7 @@ export class AIAgentManagerImpl {
 
     let planResult;
     try {
-      planResult = await this.#planner.plan(goal, { context: options.context, providerId: options.providerId });
+      planResult = await this.#planner.plan(goal, { context: options.context, providerId: options.providerId, signal: options.signal });
     } catch (error) {
       emit(onProgress, { type: "run-failed", goal, message: `Planning failed: ${String(error)}` });
       throw error;
@@ -249,7 +249,7 @@ export class AIAgentManagerImpl {
           if (stepOk) {
             const reviewer = this.#agents.get("reviewer");
             if (reviewer !== undefined && agent.id !== "reviewer") {
-              const review = await reviewer.handle({ goal, step, previous: [...stepResults, { stepId: step.id, agentId: agent.id, ok: true, output, attempts }], providerId: options.providerId });
+              const review = await reviewer.handle({ goal, step, previous: [...stepResults, { stepId: step.id, agentId: agent.id, ok: true, output, attempts }], providerId: options.providerId, model: options.model, signal: options.signal });
               if (!review.ok) {
                 stepOk = false;
                 output = `${output}\nReviewer: ${review.output}`;

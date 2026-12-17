@@ -33,6 +33,7 @@ export interface TaskPlanResult {
 export interface TaskPlanOptions {
   readonly providerId?: string;
   readonly context?: string;
+  readonly signal?: AbortSignal;
 }
 
 export interface TaskPlannerOptions {
@@ -198,9 +199,12 @@ export class TaskPlannerImpl {
     if (options.context !== undefined && typeof options.context !== "string") {
       throw new NexusError("AI_INVALID_OPTION", "context must be a string", { details: { field: "context" } });
     }
+    if (options.signal !== undefined && !(options.signal instanceof AbortSignal)) {
+      throw new NexusError("AI_INVALID_OPTION", "signal must be an AbortSignal", { details: { field: "signal" } });
+    }
     const content = typeof options.context === "string" && options.context.length > 0 ? `${goal}\n\nContext:\n${options.context}` : goal;
     const response = await this.#manager.chat(
-      { messages: [{ role: "user", content }], system: SYSTEM_PROMPT, temperature: 0 },
+      { messages: [{ role: "user", content }], system: SYSTEM_PROMPT, temperature: 0, signal: options.signal },
       options.providerId,
     );
     const plan = parseTaskPlan(response.content);
