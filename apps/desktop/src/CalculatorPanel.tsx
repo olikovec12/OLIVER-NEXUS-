@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { evaluateMathExpression } from "../../../shared/safe-math";
 
 export function CalculatorPanel() {
   const [expr, setExpr] = useState("");
@@ -6,7 +7,7 @@ export function CalculatorPanel() {
 
   function compute() {
     try {
-      const r = Function("\"use strict\"; return (" + expr + ")")();
+      const r = evaluateMathExpression(expr);
       setResult(String(r));
     } catch (e) {
       setResult("Error");

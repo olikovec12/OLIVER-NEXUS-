@@ -3,6 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "description": "OLIVER NEXUS desktop application (Electron + React).",
+  "author": "OLIVER NEXUS",
+  "license": "UNLICENSED",
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && electron .\"",
@@ -24,7 +26,7 @@
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
     "concurrently": "^9.1.0",
-    "electron": "^33.2.0",
+    "electron": "33.4.11",
     "electron-builder": "^25.1.8",
     "typescript": "^5.7.2",
     "vite": "^6.0.3",
@@ -33,6 +35,7 @@
   "build": {
     "appId": "com.olivernexus.desktop",
     "productName": "OLIVER NEXUS",
+    "copyright": "Copyright (c) 2026 OLIVER NEXUS",
     "directories": {
       "output": "dist-electron"
     },
@@ -42,10 +45,14 @@
       "package.json"
     ],
     "mac": {
-      "target": "dmg"
+      "target": ["dmg", "zip"],
+      "category": "public.app-category.productivity"
     },
     "win": {
-      "target": "nsis"
+      "target": ["nsis"]
+    },
+    "linux": {
+      "target": ["AppImage"]
     }
   }
 }
