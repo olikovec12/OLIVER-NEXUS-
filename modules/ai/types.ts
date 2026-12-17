@@ -1,33 +1,27 @@
 import { NexusError } from "../../core/engine/index.ts";
 
-/** Role of a chat message. */
 export type AIChatRole = "system" | "user" | "assistant";
 
-/** One message sent to an AI model. */
 export interface AIChatMessage {
   readonly role: AIChatRole;
   readonly content: string;
 }
 
-/** Provider-independent chat request. */
 export interface AIChatRequest {
   readonly messages: readonly AIChatMessage[];
-  /** Model id. When omitted, the provider uses its default model. */
   readonly model?: string;
   readonly temperature?: number;
   readonly maxTokens?: number;
-  /** Optional system prompt placed before the messages. */
   readonly system?: string;
+  readonly signal?: AbortSignal;
 }
 
-/** Token usage reported by a provider, when available. */
 export interface AIUsage {
   readonly promptTokens: number;
   readonly completionTokens: number;
   readonly totalTokens: number;
 }
 
-/** Provider-independent chat response. */
 export interface AIChatResponse {
   readonly provider: string;
   readonly model: string;
@@ -36,11 +30,9 @@ export interface AIChatResponse {
   readonly usage: AIUsage | null;
 }
 
-/** Contract every AI provider integration implements. */
 export interface AIProvider {
   readonly id: string;
   readonly defaultModel: string;
-  /** Checks that credentials work by listing models. */
   connect(): Promise<void>;
   disconnect(): void;
   isConnected(): boolean;
@@ -48,7 +40,6 @@ export interface AIProvider {
   chat(request: AIChatRequest): Promise<AIChatResponse>;
 }
 
-/** Validates chat messages and returns a clean copy. Throws AI_INVALID_OPTION on bad input. */
 export function normalizeMessages(request: unknown): { messages: AIChatMessage[]; system?: string } {
   if (typeof request !== "object" || request === null) {
     throw new NexusError("AI_INVALID_OPTION", "Chat request must be an object");

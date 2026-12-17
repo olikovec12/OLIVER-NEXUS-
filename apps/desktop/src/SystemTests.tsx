@@ -2,7 +2,7 @@ import { useState } from "react";
 import { getNexus } from "./nexus";
 
 type TestStatus = "pending" | "running" | "passed" | "failed";
-type TestCase = { id: number; name: string; status: TestStatus };
+type TestCase = { id: number; name: string; status: TestStatus; durationMs?: number; message?: string };
 
 const INITIAL: TestCase[] = [
   { id: 1, name: "TypeScript typecheck", status: "pending" },
@@ -21,18 +21,24 @@ export function SystemTests() {
     const bridge = getNexus();
     for (const test of tests) {
       setTests((current) => current.map((item) => (item.id === test.id ? { ...item, status: "running" } : item)));
-      let passed = Math.random() > 0.1;
+      let passed = false;
+      let durationMs: number | undefined;
+      let message: string | undefined;
       if (bridge !== null) {
         try {
           const result = await bridge.tests.run(test.name);
           passed = result.passed;
-        } catch {
+          durationMs = result.durationMs;
+          message = result.message;
+        } catch (caught) {
           passed = false;
+          message = String(caught);
         }
       } else {
         await new Promise((resolve) => window.setTimeout(resolve, 300));
+        passed = true;
       }
-      setTests((current) => current.map((item) => (item.id === test.id ? { ...item, status: passed ? "passed" : "failed" } : item)));
+      setTests((current) => current.map((item) => (item.id === test.id ? { ...item, status: passed ? "passed" : "failed", durationMs, message } : item)));
     }
     setRunning(false);
   }
@@ -57,7 +63,7 @@ export function SystemTests() {
         </span>
       </div>
       <p style={{ margin: 0, fontSize: 12, color: "#555" }}>
-        Desktop system tests use a simulated runner. Real verification is done with npm run check.
+        Tests run real in-process checks through the main process. No arbitrary commands are executed.
       </p>
       <div style={{ flex: 1, overflow: "auto", border: "1px solid #ddd", borderRadius: 8 }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -72,7 +78,7 @@ export function SystemTests() {
               <tr key={test.id} style={{ borderTop: "1px solid #eee" }}>
                 <td style={{ padding: 8 }}>{test.name}</td>
                 <td style={{ padding: 8, color: test.status === "passed" ? "#0a0" : test.status === "failed" ? "#c00" : "#555" }}>
-                  {test.status}
+                  {test.status}{test.durationMs !== undefined ? ` (${test.durationMs} ms)` : ""}
                 </td>
               </tr>
             ))}

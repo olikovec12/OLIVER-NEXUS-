@@ -1,6 +1,3 @@
-// Shared contract for the Electron <-> NEXUS CORE bridge.
-// The renderer never imports core modules directly; it talks through window.nexus.
-
 export type NexusProject = {
   id: string;
   name: string;
@@ -54,7 +51,7 @@ export type NexusBridge = {
     set: (input: { theme?: string; defaultModel?: string; workspacePath?: string }) => Promise<void>;
   };
   tests: {
-    run: (name: string) => Promise<{ name: string; passed: boolean; simulated?: boolean; message: string }>;
+    run: (name: string) => Promise<{ name: string; passed: boolean; simulated?: boolean; message: string; durationMs?: number }>;
   };
   system: {
     info: () => Promise<{ platform: string; arch: string; nodeVersion: string; electronVersion: string }>;

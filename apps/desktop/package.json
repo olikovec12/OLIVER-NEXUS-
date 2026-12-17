@@ -9,9 +9,10 @@
   "scripts": {
     "dev": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && electron .\"",
     "build": "vite build",
+    "build:canonical": "esbuild electron/canonical.ts --bundle --platform=node --format=cjs --outfile=electron/canonical.cjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "electron:build": "npm run build && electron-builder",
+    "electron:build": "npm run build:canonical && npm run build && electron-builder",
     "dist:mac": "npm run build && electron-builder --mac",
     "dist:win": "npm run build && electron-builder --win",
     "dist:all": "npm run build && electron-builder --mac --win"
@@ -33,6 +34,7 @@
     "wait-on": "^8.0.1"
   },
   "build": {
+    "icon": "assets/icon.png",
     "appId": "com.olivernexus.desktop",
     "productName": "OLIVER NEXUS",
     "copyright": "Copyright (c) 2026 OLIVER NEXUS",

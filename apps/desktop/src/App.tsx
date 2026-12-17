@@ -110,6 +110,8 @@ export function App() {
   const [model, setModel] = useState(MODELS[0]);
   const [connected, setConnected] = useState<boolean>(getNexus() !== null);
   const [coreState, setCoreState] = useState<string>("unknown");
+  const [coreModules, setCoreModules] = useState<string[]>([]);
+  const [coreErrors, setCoreErrors] = useState<string[]>([]);
 
   useEffect(() => {
     const bridge = getNexus();
@@ -123,7 +125,6 @@ export function App() {
         }
       })
       .catch(() => {
-        // keep defaults
       });
   }, []);
   useEffect(() => {
@@ -135,7 +136,11 @@ export function App() {
     }
     setConnected(true);
     bridge.coreStatus()
-      .then((status) => setCoreState(status.state))
+      .then((status) => {
+        setCoreState(status.state);
+        setCoreModules(Array.isArray(status.modules) ? status.modules : []);
+        setCoreErrors(Array.isArray((status as any).errors) ? (status as any).errors.map((e: any) => String(e && e.message ? e.message : e)) : []);
+      })
       .catch(() => setCoreState("unknown"));
   }, []);
   const [conversations] = useState<Conversation[]>([
@@ -150,6 +155,7 @@ export function App() {
   const [attachmentName, setAttachmentName] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const chatRequestIdRef = useRef<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   function onFileSelected(event: React.ChangeEvent<HTMLInputElement>) {
@@ -193,6 +199,7 @@ export function App() {
             model,
             attachment: savedAttachment ?? undefined,
           });
+          chatRequestIdRef.current = response.requestId;
           if (controller.signal.aborted) return;
           reply = response.text;
         } else {
@@ -211,6 +218,7 @@ export function App() {
           { id: current.length + 1, role: "assistant", text: `Error: ${String(error)}` },
         ]);
       } finally {
+        chatRequestIdRef.current = null;
         if (!controller.signal.aborted) {
           setSending(false);
           abortRef.current = null;
@@ -225,6 +233,12 @@ export function App() {
   }
 
   function stop() {
+    const requestId = chatRequestIdRef.current;
+    if (requestId !== null) {
+      const bridge = getNexus();
+      if (bridge !== null) void bridge.ai.cancel(requestId);
+      chatRequestIdRef.current = null;
+    }
     abortRef.current?.abort();
   }
 
@@ -277,7 +291,7 @@ export function App() {
         <header style={{ padding: 16, borderBottom: "1px solid #ddd", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <strong>{PANELS.find((item) => item.id === panel)?.label}</strong>
           <span style={{ fontSize: 12, padding: "4px 8px", borderRadius: 999, background: connected ? "#e6f4ea" : "#f2f2f2", color: connected ? "#137333" : "#555" }}>
-            {connected ? `Core: ${coreState}` : "Browser mode"}
+            {connected ? `Core: ${coreState}${coreModules.length ? ` (${coreModules.length} modules)` : ""}${coreErrors.length ? ` - ${coreErrors.length} error(s)` : ""}` : "Browser mode"}
           </span>
           {panel === "chat" && (
             <select value={model} onChange={(event) => setModel(event.target.value)} style={{ padding: 6, borderRadius: 6 }}>

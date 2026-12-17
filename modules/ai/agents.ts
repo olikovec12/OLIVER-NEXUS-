@@ -3,7 +3,6 @@ import type { AIManagerImpl } from "./manager.ts";
 import type { TaskPlannerImpl } from "./task-planning.ts";
 import type { PlannedTask, TaskPlan } from "./task-planning.ts";
 
-/** Result produced by one agent for one plan step. */
 export interface AgentStepResult {
   readonly stepId: string;
   readonly agentId: string;
@@ -13,7 +12,6 @@ export interface AgentStepResult {
   readonly error?: string;
 }
 
-/** Progress event emitted while an agent run executes. */
 export interface AgentProgressEvent {
   readonly type: "run-started" | "plan-created" | "step-started" | "step-completed" | "step-failed" | "run-completed" | "run-stopped" | "run-failed";
   readonly goal: string;
@@ -21,9 +19,12 @@ export interface AgentProgressEvent {
   readonly agentId?: string;
   readonly message: string;
   readonly timestamp: string;
+  readonly steps?: readonly PlannedTask[];
+  readonly result?: AgentStepResult;
+  readonly results?: readonly AgentStepResult[];
+  readonly ok?: boolean;
 }
 
-/** Final result of an agent run. */
 export interface AgentRunResult {
   readonly goal: string;
   readonly plan: TaskPlan;
@@ -34,15 +35,15 @@ export interface AgentRunResult {
   readonly model: string;
 }
 
-/** Context passed to an agent handler. */
 export interface AgentContext {
   readonly goal: string;
   readonly step: PlannedTask;
   readonly previous: readonly AgentStepResult[];
   readonly providerId?: string;
+  readonly model?: string;
+  readonly signal?: AbortSignal;
 }
 
-/** Contract implemented by specialized agents. */
 export interface AIAgent {
   readonly id: string;
   readonly name: string;
@@ -62,6 +63,7 @@ export interface AgentRunOptions {
   readonly goal: string;
   readonly context?: string;
   readonly providerId?: string;
+  readonly model?: string;
   readonly onProgress?: (event: AgentProgressEvent) => void;
   readonly signal?: AbortSignal;
 }
@@ -95,6 +97,8 @@ function createDefaultExecutor(manager: AIManagerImpl): AIAgent {
           messages: [{ role: "user", content }],
           system: "You execute one step of a desktop automation plan. Return a concise result or the action taken.",
           temperature: 0.2,
+          model: context.model,
+          signal: context.signal,
         },
         context.providerId,
       );
@@ -114,6 +118,8 @@ function createDefaultReviewer(manager: AIManagerImpl): AIAgent {
           messages: [{ role: "user", content: `Review this step result.\nStep: ${context.step.title}\nResult: ${context.previous[context.previous.length - 1]?.output ?? ""}\nReply with OK or a short correction.` }],
           system: "You review automation results. Reply with OK if acceptable, otherwise a short correction.",
           temperature: 0,
+          model: context.model,
+          signal: context.signal,
         },
         context.providerId,
       );
@@ -211,7 +217,7 @@ export class AIAgentManagerImpl {
       emit(onProgress, { type: "run-failed", goal, message: `Planning failed: ${String(error)}` });
       throw error;
     }
-    emit(onProgress, { type: "plan-created", goal, message: `Plan created with ${planResult.ordered.length} steps` });
+    emit(onProgress, { type: "plan-created", goal, message: `Plan created with ${planResult.ordered.length} steps`, steps: [...planResult.ordered] });
 
     const stepResults: AgentStepResult[] = [];
     const previous = stepResults;
@@ -237,7 +243,7 @@ export class AIAgentManagerImpl {
         }
         attempts += 1;
         try {
-          const result = await agent.handle({ goal, step, previous: [...stepResults], providerId: options.providerId });
+          const result = await agent.handle({ goal, step, previous: [...stepResults], providerId: options.providerId, model: options.model, signal: options.signal });
           output = result.output;
           stepOk = result.ok;
           if (stepOk) {
@@ -270,17 +276,17 @@ export class AIAgentManagerImpl {
       };
       stepResults.push(result);
       if (stepOk) {
-        emit(onProgress, { type: "step-completed", goal, stepId: step.id, agentId: agent.id, message: output || "Completed" });
+        emit(onProgress, { type: "step-completed", goal, stepId: step.id, agentId: agent.id, message: output || "Completed", result });
       } else {
         runOk = false;
-        emit(onProgress, { type: "step-failed", goal, stepId: step.id, agentId: agent.id, message: error || output || "Failed" });
+        emit(onProgress, { type: "step-failed", goal, stepId: step.id, agentId: agent.id, message: error || output || "Failed", result });
       }
     }
 
     if (stopped) {
-      emit(onProgress, { type: "run-stopped", goal, message: "Agent run stopped" });
+      emit(onProgress, { type: "run-stopped", goal, message: "Agent run stopped", results: [...stepResults] });
     } else {
-      emit(onProgress, { type: "run-completed", goal, message: runOk ? "Agent run completed" : "Agent run completed with failures" });
+      emit(onProgress, { type: "run-completed", goal, message: runOk ? "Agent run completed" : "Agent run completed with failures", results: [...stepResults], ok: runOk && !stopped });
     }
 
     return {
